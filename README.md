@@ -62,6 +62,7 @@
 | `config_test.go` | `e2e/` 설정과 CI `e2e` job의 안전장치 검사, 테스트의 `tc` 주석과 `tc/`의 대조 | 있음 |
 | `demo/` | 로컬 확인용 데모 웹앱과 구조화 서버 로그 | 있음 |
 | `experiments/virtual-users/` | 가상 고객 실험 | 계획 |
+| `experiments/parallelism/` | 동시 실행 수에 따른 E2E 시간과 실패율 실험(kind) | 있음 |
 | `docs/` | 설계 메모, 측정 결과. v0.1 구현 계약은 `docs/design/v0.1.md`, v0.2는 `docs/design/v0.2.md` | 있음 |
 
 ## 데모 서버
