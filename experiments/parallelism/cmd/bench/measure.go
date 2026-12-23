@@ -39,6 +39,14 @@ func measure(ctx context.Context, p plan, out string, stdout io.Writer) (err err
 	if err != nil {
 		return err
 	}
+	// 도중에 멈춘 앞 실행의 Job이 남아 있을 수 있다. 이 클러스터에는 실험의 Job만 있다.
+	body, err := a.call(ctx, "DELETE", jobsPath+"?propagationPolicy=Background", nil)
+	if err != nil {
+		return err
+	}
+	if err := errors.Join(body.Close(), waitEmpty(ctx, a)); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
 		return err
 	}
