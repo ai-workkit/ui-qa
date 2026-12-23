@@ -127,7 +127,7 @@ func one(ctx context.Context, a api, p plan, r *parallelism.Run) error {
 	// 지켜보기가 먼저 끊긴 실행은 시간 초과와 구분할 수 없어 버린다.
 	select {
 	case err := <-watched:
-		return fmt.Errorf("Pod 지켜보기가 끊김: %w", err)
+		return fmt.Errorf("지켜보던 Pod 목록이 끊김: %w", err)
 	default:
 		return nil
 	}
