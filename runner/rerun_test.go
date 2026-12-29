@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 // deadline은 Test에 넘어온 상한을 남기는 가짜다.

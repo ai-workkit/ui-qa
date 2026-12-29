@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"slices"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 // Cause는 실패 원인이다.

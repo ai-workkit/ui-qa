@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/mutate"
+	"github.com/ai-workkit/ui-qa/mutate"
 )
 
 const openPath = "e2e/expect/demo-open.yaml"

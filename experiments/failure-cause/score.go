@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // Conditions는 보고에 쓰는 순서의 조건이다.

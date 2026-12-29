@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 // Select는 승인된 에이전트용 TC의 테스트를 고른다. 승인된 TC가 0개이면 오류이고,

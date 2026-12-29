@@ -10,8 +10,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/bot-loop/ui-qa/issuedraft"
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/issuedraft"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // envDraftCommand는 저장소 루트에서 실행한다. 묶음마다 초안 하나를 만들고 게시하지 않는다.

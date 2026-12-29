@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/bot-loop/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/runner"
 )
 
 // runCommand는 저장소 루트에서 실행한다.

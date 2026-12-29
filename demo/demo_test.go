@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 func do(h http.Handler, testID, method, target, body string) *httptest.ResponseRecorder {

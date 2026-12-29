@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/bot-loop/ui-qa/agentdef"
+	"github.com/ai-workkit/ui-qa/agentdef"
 )
 
 // agentdefs는 <dir>의 healer 정의를 제한한 내용으로 바꿔 쓴다.

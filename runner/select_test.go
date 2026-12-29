@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 func tc(id string, audience testcase.Audience, status testcase.Status) testcase.Case {

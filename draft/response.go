@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 const (

@@ -10,9 +10,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/bot-loop/ui-qa/evidence"
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/evidence"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 // evidenceCommand는 저장소 루트에서 judge 뒤에 실행한다.

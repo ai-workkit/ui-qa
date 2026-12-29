@@ -19,7 +19,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 const configPath = "e2e/playwright.config.ts"

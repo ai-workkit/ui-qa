@@ -15,8 +15,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 // Manifest는 TC 폴더에 든 파일과 없는 파일이다.

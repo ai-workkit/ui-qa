@@ -7,10 +7,10 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/bot-loop/ui-qa/issuedraft"
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/issuedraft"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 // Fact는 테스트 밖에서 관찰한 사실이다. 원인을 해석한 말은 넣지 않는다.

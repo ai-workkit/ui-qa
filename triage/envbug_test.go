@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/runner"
 )
 
 var day = time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC)

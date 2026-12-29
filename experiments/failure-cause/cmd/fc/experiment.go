@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	failurecause "github.com/bot-loop/ui-qa/experiments/failure-cause"
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/runner"
-	"github.com/bot-loop/ui-qa/triage"
+	failurecause "github.com/ai-workkit/ui-qa/experiments/failure-cause"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // maxTries는 간헐적인 결함이 실패를 일으킬 때까지 다시 해 보는 횟수다.

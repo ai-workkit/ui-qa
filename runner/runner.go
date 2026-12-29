@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 // Mode는 테스트를 고른 방식이다.

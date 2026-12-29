@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/bot-loop/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/judge"
 )
 
 // Level은 문제의 수준이다. error가 있으면 TC를 실행하지 않는다.

@@ -15,8 +15,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/bot-loop/ui-qa/guard"
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/guard"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 // Agent는 workDir 안의 파일만 바꾼다. 실제 구현은 bot-guard로 감싼 Claude Code다.

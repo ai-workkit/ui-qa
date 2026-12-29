@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 func environmentInput(hits int) EnvironmentInput {

@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/ui-qa/testcase"
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // TestMarkdownGolden은 고정 자료를 읽어 만든 보고가 testdata/want.md와 같은지 본다.

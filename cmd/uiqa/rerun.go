@@ -10,9 +10,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/runner"
 )
 
 // rerunCommand는 저장소 루트에서 judge 뒤에 실행한다. 다시 돌린 결과가 저장되면 판정과 관계없이 0이다.

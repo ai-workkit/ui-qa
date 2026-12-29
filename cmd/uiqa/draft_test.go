@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/draft"
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/draft"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 const draftDoc = "# 상점\n\n## 주문\n\n상품마다 담기 버튼이 있다. 많이 주문하면 제한한다.\n"

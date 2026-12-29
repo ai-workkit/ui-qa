@@ -17,7 +17,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/bot-loop/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/judge"
 )
 
 // Audience는 TC를 실행하는 쪽이다.

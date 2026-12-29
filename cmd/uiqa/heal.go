@@ -9,8 +9,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/bot-loop/ui-qa/heal"
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/heal"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 // healCommand는 저장소 루트에서 실행한다.

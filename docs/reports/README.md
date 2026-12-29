@@ -10,9 +10,9 @@
 
 ```sh
 week=out/weekly/2026-W52
-gh run list -R bot-loop/ui-qa --workflow ci.yml --created 2026-12-21..2026-12-28 --limit 500 --json databaseId -q '.[].databaseId' |
+gh run list -R ai-workkit/ui-qa --workflow ci.yml --created 2026-12-21..2026-12-28 --limit 500 --json databaseId -q '.[].databaseId' |
 while read -r id; do
-  gh run download "$id" -R bot-loop/ui-qa -p 'ui-qa-evidence-*' -D "$week/$id" || echo "$id 받지 못함"
+  gh run download "$id" -R ai-workkit/ui-qa -p 'ui-qa-evidence-*' -D "$week/$id" || echo "$id 받지 못함"
 done
 ```
 

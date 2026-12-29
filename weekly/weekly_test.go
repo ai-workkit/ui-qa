@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/runner"
-	"github.com/bot-loop/ui-qa/testcase"
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 var week = triage.Week{Year: 2026, Number: 50}

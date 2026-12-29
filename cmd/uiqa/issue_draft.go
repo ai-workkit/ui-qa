@@ -12,13 +12,13 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/bot-loop/ui-qa/evidence"
-	"github.com/bot-loop/ui-qa/issuedraft"
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/runner"
-	"github.com/bot-loop/ui-qa/testcase"
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/evidence"
+	"github.com/ai-workkit/ui-qa/issuedraft"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // issueDraftCommand는 저장소 루트에서 judge와 evidence 뒤에 실행한다. 게시하지 않는다.

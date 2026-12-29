@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 // script는 실행 파일인 sh 스크립트를 만든다.

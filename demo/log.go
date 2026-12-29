@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 // response는 처리기가 메모리에 만든 응답이다. 로그 한 줄을 쓴 뒤에 보낸다.

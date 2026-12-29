@@ -11,11 +11,11 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/bot-loop/ui-qa/guard"
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/runner"
-	"github.com/bot-loop/ui-qa/testcase"
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/guard"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // ErrConfirmed는 확정 내용이 그 주의 실행과 맞지 않는 오류다.

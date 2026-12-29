@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/judge"
 )
 
 func TestMarkdown(t *testing.T) {

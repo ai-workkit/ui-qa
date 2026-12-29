@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	failurecause "github.com/bot-loop/ui-qa/experiments/failure-cause"
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/triage"
+	failurecause "github.com/ai-workkit/ui-qa/experiments/failure-cause"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 const undecided = "decided: false\nper_cause: 60\nseed: 63\nrepeats: 3\nversion_reruns: 3\n"

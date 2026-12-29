@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 //go:embed prompt.md

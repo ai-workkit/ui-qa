@@ -13,7 +13,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/bot-loop/ui-qa/guard"
+	"github.com/ai-workkit/ui-qa/guard"
 )
 
 // 종료 코드는 docs/design/v0.1.md 「종료 코드」를 따른다.

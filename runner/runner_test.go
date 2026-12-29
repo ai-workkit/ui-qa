@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 // fake는 가짜 Playwright다.

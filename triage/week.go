@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/runner"
 )
 
 // Week는 UTC 기준 ISO 8601 주다.

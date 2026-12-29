@@ -14,12 +14,12 @@ import (
 	"slices"
 	"time"
 
-	failurecause "github.com/bot-loop/ui-qa/experiments/failure-cause"
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/runner"
-	"github.com/bot-loop/ui-qa/serverlog"
-	"github.com/bot-loop/ui-qa/triage"
+	failurecause "github.com/ai-workkit/ui-qa/experiments/failure-cause"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 const (
