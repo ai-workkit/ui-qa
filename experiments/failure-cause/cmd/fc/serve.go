@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	failurecause "github.com/bot-loop/ui-qa/experiments/failure-cause"
+	failurecause "github.com/ai-workkit/ui-qa/experiments/failure-cause"
 )
 
 // setup은 실행 하나에 넣을 결함이다. 환경 변수로 넘기고 증거에는 넣지 않는다.

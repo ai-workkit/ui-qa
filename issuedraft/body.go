@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/bot-loop/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/judge"
 )
 
 const maxLogLines = 50

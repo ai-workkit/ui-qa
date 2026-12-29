@@ -10,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 const maxHits = 50

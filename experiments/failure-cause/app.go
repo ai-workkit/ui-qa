@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bot-loop/ui-qa/demo"
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/demo"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 const (

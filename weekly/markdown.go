@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 const approvalNote = "위반 수에는 사람이 `단언-승인`으로 승인한 변경도 들어감. 이 job은 승인 여부를 모름."

@@ -16,7 +16,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/guard"
+	"github.com/ai-workkit/ui-qa/guard"
 )
 
 // repo는 base 커밋과 spec을 head로 바꾼 커밋이 있는 저장소를 만들고 그 폴더로 옮긴다.

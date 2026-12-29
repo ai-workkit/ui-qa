@@ -12,9 +12,9 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 // Outcome은 뒤집은 값 하나의 결과다.

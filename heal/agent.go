@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/runner"
 )
 
 // Launcher는 bot-guard 런처로 감싼 Claude Code를 실행하는 Agent다.

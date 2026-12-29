@@ -3,9 +3,9 @@ package runrecord
 import (
 	"fmt"
 
-	"github.com/bot-loop/bot-record/record"
+	"github.com/ai-workkit/bot-record/record"
 
-	"github.com/bot-loop/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/judge"
 )
 
 const (

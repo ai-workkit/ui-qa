@@ -7,7 +7,7 @@ import (
 	"io"
 	"path/filepath"
 
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 func reportPath(runID string) string {

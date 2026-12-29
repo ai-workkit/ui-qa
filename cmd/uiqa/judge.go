@@ -12,10 +12,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/runner"
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 // judgeCommand는 저장소 루트에서 실행한다.

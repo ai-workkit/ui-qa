@@ -14,9 +14,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/bot-loop/ui-qa/demo"
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/demo"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 const (

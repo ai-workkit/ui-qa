@@ -6,11 +6,11 @@
 - 통과·실패는 서버 로그로 판정한다
 - 가상 고객 실험은 별도 폴더(`experiments/virtual-users/`)에서 한다
 
-`bot-record` 3단계(화면 QA)와 9단계(가상 고객 실험)를 구현한다. 설계 원본은 `bot-loop/bot-record`의 `areas/03-ui-qa/README.md`, `areas/09-virtual-users/README.md`.
+`bot-record` 3단계(화면 QA)와 9단계(가상 고객 실험)를 구현한다. 설계 원본은 `ai-workkit/bot-record`의 `areas/03-ui-qa/README.md`, `areas/09-virtual-users/README.md`.
 
 ## 언어
 
-- 규칙 코드(단언 보호 검사기, 서버 로그 판정, 실패 원인 집계, 기록)는 Go. 다른 bot-loop 저장소와 `record` 패키지를 공유하기 위함
+- 규칙 코드(단언 보호 검사기, 서버 로그 판정, 실패 원인 집계, 기록)는 Go. 다른 ai-workkit 저장소와 `record` 패키지를 공유하기 위함
 - 화면 테스트는 TypeScript(`e2e/`). Playwright Test Agents(planner, generator, healer)는 `@playwright/test`에만 있음
 
 ## 하는 일
@@ -194,7 +194,7 @@ go run ./cmd/uiqa record --run <실행 id> --trigger <human|schedule|interject|b
   --repository <소유자/저장소> [--pr <번호>] [--base <커밋> --head <커밋>] [--output-base <URL>] [--out out/spans.jsonl]
 ```
 
-- `judge` 뒤에 실행. TC 하나에 `bot-record` v0.1.1의 `record.Span` 한 줄을 `out/spans.jsonl` 끝에 붙임
+- `judge` 뒤에 실행. TC 하나에 `bot-record` e123192000be의 `record.Span` 한 줄을 `out/spans.jsonl` 끝에 붙임
 
 | 속성 | 값 |
 |---|---|

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	failurecause "github.com/bot-loop/ui-qa/experiments/failure-cause"
+	failurecause "github.com/ai-workkit/ui-qa/experiments/failure-cause"
 )
 
 func TestUsage(t *testing.T) {

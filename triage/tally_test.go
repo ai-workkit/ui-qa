@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/runner"
 )
 
 func weekRun(id string, mode runner.Mode, failures ...Failure) WeekRun {

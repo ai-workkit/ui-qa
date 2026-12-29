@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 // tcCommand는 저장소 루트에서 실행한다.

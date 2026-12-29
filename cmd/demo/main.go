@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/bot-loop/ui-qa/demo"
+	"github.com/ai-workkit/ui-qa/demo"
 )
 
 const (

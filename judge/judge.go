@@ -7,8 +7,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 // Verdict는 TC 하나의 판정이다.

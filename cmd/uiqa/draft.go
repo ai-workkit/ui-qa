@@ -12,10 +12,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/bot-loop/bot-record/record"
+	"github.com/ai-workkit/bot-record/record"
 
-	"github.com/bot-loop/ui-qa/draft"
-	"github.com/bot-loop/ui-qa/runrecord"
+	"github.com/ai-workkit/ui-qa/draft"
+	"github.com/ai-workkit/ui-qa/runrecord"
 )
 
 // draftCommand는 저장소 루트에서 실행한다. --request는 모델 입력을 쓰고, --response는 모델 응답으로 TC 초안을 만든다.

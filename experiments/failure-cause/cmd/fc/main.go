@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"syscall"
 
-	failurecause "github.com/bot-loop/ui-qa/experiments/failure-cause"
+	failurecause "github.com/ai-workkit/ui-qa/experiments/failure-cause"
 )
 
 const usage = `사용법: fc check [--only <결함 id>] [--kind]

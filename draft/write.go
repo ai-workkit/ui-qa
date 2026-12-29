@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 // Write는 dir에 새 파일만 만든다. 하나라도 실패하면 만든 파일을 모두 지운다.

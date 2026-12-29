@@ -3,8 +3,8 @@ package triage
 import (
 	"testing"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 func TestSymptom(t *testing.T) {

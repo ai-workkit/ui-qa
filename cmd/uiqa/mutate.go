@@ -10,10 +10,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/bot-loop/ui-qa/mutate"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/runner"
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/mutate"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 // mutateCommand는 저장소 루트에서 judge 뒤에 실행한다. 기대값 파일은 읽기만 한다.

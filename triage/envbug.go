@@ -16,7 +16,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/bot-loop/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/runner"
 )
 
 // EnvBug는 사람이 등록한 환경 버그다.

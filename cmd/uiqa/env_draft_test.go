@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 const envDir = "out/_env/2026-W50/"

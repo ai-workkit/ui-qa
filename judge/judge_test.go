@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/ui-qa/demo"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/demo"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 var (

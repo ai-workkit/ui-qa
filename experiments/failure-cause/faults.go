@@ -7,7 +7,7 @@ import (
 	"math/rand/v2"
 	"slices"
 
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // Point는 결함이 나타나는 요청이다.

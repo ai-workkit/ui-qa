@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/serverlog"
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // 증상마다 제품 버그와 인프라 장애가 있어야 증상만 보고 맞힐 수 없다. 떼어 두는 것도 짝 단위다.

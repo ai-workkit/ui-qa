@@ -14,10 +14,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/runner"
-	"github.com/bot-loop/ui-qa/testcase"
-	"github.com/bot-loop/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // Attachment는 초안에 붙는 파일의 이름, 해시, 크기다.

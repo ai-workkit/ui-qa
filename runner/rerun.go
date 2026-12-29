@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 const (

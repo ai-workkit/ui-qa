@@ -11,10 +11,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/bot-loop/ui-qa/runner"
-	"github.com/bot-loop/ui-qa/testcase"
-	"github.com/bot-loop/ui-qa/triage"
-	"github.com/bot-loop/ui-qa/weekly"
+	"github.com/ai-workkit/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/triage"
+	"github.com/ai-workkit/ui-qa/weekly"
 )
 
 // weeklyCommand는 저장소 루트에서 실행한다.

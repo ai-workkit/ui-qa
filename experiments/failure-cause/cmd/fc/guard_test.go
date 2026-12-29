@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	failurecause "github.com/bot-loop/ui-qa/experiments/failure-cause"
-	"github.com/bot-loop/ui-qa/triage"
+	failurecause "github.com/ai-workkit/ui-qa/experiments/failure-cause"
+	"github.com/ai-workkit/ui-qa/triage"
 )
 
 // 바꾼 프롬프트로 빌드하고 파일만 되돌리면 실행 파일과 커밋이 다르다. 여기서는 커밋 쪽을 바꿔 같은 상태를 만든다.

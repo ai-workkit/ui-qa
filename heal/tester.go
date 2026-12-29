@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/runner"
 )
 
 const testTimeout = 10 * time.Minute

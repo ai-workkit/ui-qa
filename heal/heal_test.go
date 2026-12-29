@@ -12,7 +12,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/bot-loop/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/report"
 )
 
 const specPath = "e2e/tests/cart.spec.ts"

@@ -6,9 +6,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/judge"
-	"github.com/bot-loop/ui-qa/report"
-	"github.com/bot-loop/ui-qa/serverlog"
+	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/report"
+	"github.com/ai-workkit/ui-qa/serverlog"
 )
 
 // 오류 첫 줄은 1.66.1에서 확인한 모양이다(report/testdata/errors.json).

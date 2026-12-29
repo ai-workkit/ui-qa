@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/bot-record/record"
+	"github.com/ai-workkit/bot-record/record"
 
-	"github.com/bot-loop/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/judge"
 )
 
 const logLine = `{"test_id":"r1.demo-open.0","path":"/secret-path"}`

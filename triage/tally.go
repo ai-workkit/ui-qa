@@ -3,7 +3,7 @@ package triage
 import (
 	"fmt"
 
-	"github.com/bot-loop/ui-qa/runner"
+	"github.com/ai-workkit/ui-qa/runner"
 )
 
 // Distribution은 원인별 실패 수다. 확정과 후보는 섞어 세지 않는다.

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/bot-loop/ui-qa/testcase"
+	"github.com/ai-workkit/ui-qa/testcase"
 )
 
 type fakeModel struct {
