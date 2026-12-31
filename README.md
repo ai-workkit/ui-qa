@@ -41,7 +41,7 @@
 | `cmd/assertguard/` | 보호 경로 단언·skip 변경 검사 명령 `check`와 승인 확인 `gate` | 있음 |
 | `guard/` | 단언·skip 변경 검사 규칙, 수리 검사, 사람 승인 확인. 사례는 `guard/testdata/` | 있음 |
 | `.github/CODEOWNERS` | 화면 테스트, TC, 실행 선택, 검사기, `.github/`의 소유자 | 있음 |
-| `cmd/uiqa/` | `report-check`, `judge`, `evidence`, `record`, `agentdefs`, `heal`, `tc lint`, `run`, `draft`, `rerun`, `triage`, `mutate`, `weekly`, `issue-draft`, `env-draft` 명령 | 있음 |
+| `cmd/uiqa/` | `report-check`, `judge`, `evidence`, `record`, `agentdefs`, `heal`, `tc lint`, `run`, `draft`, `rerun`, `triage`, `mutate`, `mutate-spec`, `weekly`, `issue-draft`, `env-draft` 명령 | 있음 |
 | `report/` | Playwright JSON 보고서 읽기와 실행 문제 검사(skip, 빈 실행 등) | 있음 |
 | `agentdef/` | healer 정의에 제한을 넣는 변환 | 있음 |
 | `heal/` | 작업 사본에서 healer 실행, 수리 검사, 제안 저장 | 있음 |
@@ -53,7 +53,7 @@
 | `weekly/` | 저장된 한 주의 실행 결과로 주간 보고 만들기. 합성 고정 자료는 `weekly/testdata/` | 있음 |
 | `issuedraft/` | 실패한 TC 하나의 `create_issue` 초안. ontology 정의의 사본과 합성 고정 자료는 `issuedraft/testdata/` | 있음 |
 | `docs/reports/` | 실제 실행의 주간 보고와 만드는 절차 | 절차만 있음 |
-| `mutate/` | 기대값을 뒤집어 다시 판정. 시험 묶음은 `mutate/testdata/demo/` | 있음 |
+| `mutate/` | 기대값을 뒤집어 다시 판정하고, spec의 단언 값을 뒤집어 다시 실행. 시험 묶음은 `mutate/testdata/` | 있음 |
 | `tc/` | 사람용·에이전트용 TC 정의(YAML). 형식과 승인 절차는 `tc/README.md` | 에이전트용 초안 5건 |
 | `testcase/` | TC 파일 읽기, 검사, 쓰기 | 있음 |
 | `draft/` | 기획 문서에서 TC 초안 만들기. 프롬프트는 `draft/prompt.md` | 있음 |
@@ -399,6 +399,24 @@ go run ./cmd/uiqa mutate --run <실행 id> [--expect e2e/expect] [--doc <Markdow
 - 종료 코드: 0, 2 인자나 기대값 오류, 3 보고서·로그를 읽지 못함, 재지 못한 TC가 있음, 뒤집은 것이 0개, 4 `mutation.json`이나 `--doc` 파일이 이미 있음, `--doc`의 상위 폴더가 없음, 쓰기 실패
 - 시험 묶음의 측정 결과는 `docs/measurements/mutation.md`
 
+### spec 단언 뒤집기
+
+`e2e/tests/`의 `expect`에 적힌 문자열을 하나씩 뒤집어 그 테스트만 다시 실행하고, 뒤집어도 통과하는 단언을 찾음
+
+```sh
+(cd e2e && npm ci --ignore-scripts)
+go build -o bin/ ./cmd/demo ./cmd/uiqa
+UIQA_DEMO_BIN="$PWD/bin/demo" bin/uiqa mutate-spec --run <실행 id> [--commit HEAD]
+```
+
+- 커밋의 `e2e/`를 `out/<실행 id>/_spec/`에 풀어 그 사본에서만 뒤집음. 저장소의 spec과 기대값은 고치지 않음
+- 승인되지 않은 TC의 테스트도 돌림. 약한 단언을 찾는 측정이고 TC의 판정이 아님
+- `detected`(뒤집은 값 때문에 실패), `survived`(뒤집어도 통과, 약한 단언), `undecidable`(확인 못 함). 뒤집은 값이 쓰이지 않았거나 다른 이유로 실패한 것은 확인 못 함
+- 뒤집기 앞뒤에 뒤집지 않은 실행이 통과해야 결과를 씀. 불리지 않은 단언도 줄 번호로 적음
+- 결과는 `out/<실행 id>/mutation-spec.json`과 `mutation-spec.md`. 브라우저는 한 번에 하나만 뜨고 값마다 5초쯤 걸림
+- 종료 코드: 0, 2 인자나 커밋 오류, 3 측정하지 못했거나 확인 못 한 것이 있음, 4 결과를 쓰지 못함
+- 데모 TC 전체의 측정 결과는 `docs/measurements/mutation-spec.md`
+
 ## 단언 보호 검사
 
 ```sh
@@ -526,7 +544,9 @@ go test -race ./...
 - 확인한 것(실패 분류): `report/testdata/errors.json`(실제 Playwright 1.66.1 실패 보고서)의 후보, fixture로 확정 파일 검사와 주간 분포(`go test -race ./...`, macOS arm64). 저장소 밖 사본에서 seed 제목 단언을 틀리게 바꿔 `run`, `judge`, `rerun`, `triage classify`를 돌리면 `demo-open`이 `unclassified`, 다시 실행은 `fail`
 - 못 한 것(실패 분류): 후보가 맞는 비율(확정이 쌓여야 비교 가능), ubuntu 러너의 오류 문구, 실패가 있는 CI 실행의 다시 실행과 두 번째 `record`
 - 확인한 것(기대값 뒤집기): fixture 테스트(`go test -race ./...`, macOS arm64), 시험 묶음의 실제 Playwright 실행에서 28개를 뒤집어 27개를 잡음(`docs/measurements/mutation.md`)
-- 못 한 것(기대값 뒤집기): 승인된 TC의 결과(#14 뒤). spec 안의 `expect`가 약한지와 기대값에 적지 않은 이벤트는 이 측정으로 찾지 못함
+- 못 한 것(기대값 뒤집기): 승인된 TC의 결과(#14 뒤). 기대값에 적지 않은 이벤트는 이 측정으로 찾지 못함
+- 확인한 것(spec 단언 뒤집기): 데모 TC 6개의 단언 값 19개를 실제 Chromium에서 뒤집어 모두 잡음(`docs/measurements/mutation-spec.md`). 약한 단언을 넣은 시험 묶음에서 살아남음, 불리지 않음, 다른 이유의 실패를 가름(`UIQA_BROWSER=1`, macOS arm64, #12)
+- 못 한 것(spec 단언 뒤집기): ubuntu 러너와 CI 실행. 감싼 `expect`의 테스트는 CI에서 건너뜀. 엉뚱한 요소를 보는 단언은 찾지 못함
 - 확인한 것(환경 버그 추적): 합성 고정 자료에서 같은 증상의 TC 3개가 초안 하나로 묶임, `undecidable`인 실패가 들어감, 고친 뒤 다시 난 버그가 주간 보고와 초안에 나옴(`go test -race ./...`, macOS arm64)
 - 못 한 것(환경 버그 추적): 실제 실행의 환경 실패로 묶음이 맞는지. 승인된 TC가 0개라 자료가 없음
 - 확인한 것(주간 보고): 합성 고정 자료의 집계와 보고, 명령의 종료 코드(`go test -race ./...`, macOS arm64). seed 실행의 CI artifact를 `gh run download`의 `-p`(맞는 artifact 1개), 전체(2개), `-n`으로 받은 세 폴더 모양을 `triage report`가 읽음
