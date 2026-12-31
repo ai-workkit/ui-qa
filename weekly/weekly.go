@@ -39,6 +39,7 @@ type Summary struct {
 	Causes                    triage.Distribution
 	// FlakyTCs는 TC 실행에 대한 flaky 확정 수다. 결과가 없는 실행(_run)의 확정은 TC 실행이 아니라 뺀다.
 	FlakyTCs                   int
+	NoTriage, Triaged          int            // 실패한 approved 실행 가운데 triage.json이 없는 것과 있는 것
 	Entries                    []triage.Entry // 센 실패의 확정
 	Pending                    []triage.Unconfirmed
 	Guard                      Guard
@@ -87,6 +88,13 @@ func Build(runs []triage.WeekRun, excluded int, c triage.Confirmed, cases []test
 			s.SeedRuns++
 		default:
 			s.Runs++
+			switch {
+			case len(r.Failures) == 0:
+			case r.HasTriage:
+				s.Triaged++
+			default:
+				s.NoTriage++
+			}
 			for _, result := range r.Results {
 				if !slices.Contains(verdicts, result.Verdict) {
 					return Summary{}, fmt.Errorf("%q: 모르는 판정 %q", r.Dir, result.Verdict)

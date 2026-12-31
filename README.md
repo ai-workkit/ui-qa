@@ -12,6 +12,7 @@
 
 - 규칙 코드(단언 보호 검사기, 서버 로그 판정, 실패 원인 집계, 기록)는 Go. 다른 ai-workkit 저장소와 `record` 패키지를 공유하기 위함
 - 화면 테스트는 TypeScript(`e2e/`). Playwright Test Agents(planner, generator, healer)는 `@playwright/test`에만 있음
+- 전용 워커는 TypeScript(`worker/`). 판정은 하지 않고 `uiqa`를 부름. bot-runtime의 계약이 다른 언어에서도 지켜지는지 보는 자리
 
 ## 하는 일
 
@@ -33,14 +34,14 @@
 
 | 경로 | 내용 | 상태 |
 |---|---|---|
-| `.github/workflows/ci.yml` | 이 저장소 CI. Go 검사(`check`)와 화면 테스트(`e2e`) | 있음 |
+| `.github/workflows/ci.yml` | 이 저장소 CI. Go 검사(`check`), 전용 워커(`worker`), 화면 테스트(`e2e`) | 있음 |
 | `.github/workflows/assertguard.yml` | PR의 단언 변경과 승인 확인(「단언 보호」) | 있음 |
 | `cmd/demo/` | 데모 서버 실행. `--addr 127.0.0.1:<포트> --log <파일> [--clicks <파일>]` | 있음 |
 | `serverlog/` | 서버 로그 한 줄의 형식과 읽기 | 있음 |
 | `cmd/assertguard/` | 보호 경로 단언·skip 변경 검사 명령 `check`와 승인 확인 `gate` | 있음 |
 | `guard/` | 단언·skip 변경 검사 규칙, 수리 검사, 사람 승인 확인. 사례는 `guard/testdata/` | 있음 |
 | `.github/CODEOWNERS` | 화면 테스트, TC, 실행 선택, 검사기, `.github/`의 소유자 | 있음 |
-| `cmd/uiqa/` | `report-check`, `judge`, `evidence`, `record`, `agentdefs`, `heal`, `tc lint`, `run`, `draft`, `rerun`, `triage`, `mutate`, `weekly`, `issue-draft`, `env-draft` 명령 | 있음 |
+| `cmd/uiqa/` | `report-check`, `judge`, `evidence`, `record`, `agentdefs`, `heal`, `tc lint`, `run`, `draft`, `rerun`, `triage`, `mutate`, `mutate-spec`, `weekly`, `issue-draft`, `env-draft` 명령 | 있음 |
 | `report/` | Playwright JSON 보고서 읽기와 실행 문제 검사(skip, 빈 실행 등) | 있음 |
 | `agentdef/` | healer 정의에 제한을 넣는 변환 | 있음 |
 | `heal/` | 작업 사본에서 healer 실행, 수리 검사, 제안 저장 | 있음 |
@@ -52,13 +53,14 @@
 | `weekly/` | 저장된 한 주의 실행 결과로 주간 보고 만들기. 합성 고정 자료는 `weekly/testdata/` | 있음 |
 | `issuedraft/` | 실패한 TC 하나의 `create_issue` 초안. ontology 정의의 사본과 합성 고정 자료는 `issuedraft/testdata/` | 있음 |
 | `docs/reports/` | 실제 실행의 주간 보고와 만드는 절차 | 절차만 있음 |
-| `mutate/` | 기대값을 뒤집어 다시 판정. 시험 묶음은 `mutate/testdata/demo/` | 있음 |
+| `mutate/` | 기대값을 뒤집어 다시 판정하고, spec의 단언 값을 뒤집어 다시 실행. 시험 묶음은 `mutate/testdata/` | 있음 |
 | `tc/` | 사람용·에이전트용 TC 정의(YAML). 형식과 승인 절차는 `tc/README.md` | 에이전트용 초안 5건 |
 | `testcase/` | TC 파일 읽기, 검사, 쓰기 | 있음 |
 | `draft/` | 기획 문서에서 TC 초안 만들기. 프롬프트는 `draft/prompt.md` | 있음 |
 | `specs/` | 기획 문서. `demo-shop.md`는 합성 문서(`e2e/specs/`는 Playwright planner의 계획) | 있음 |
 | `runner/` | 승인된 에이전트용 TC 선택과 Playwright 실행 | 있음 |
 | `e2e/` | Playwright 프로젝트(TypeScript). seed 테스트 `tests/seed.spec.ts`, 데모 상점 TC의 테스트 `tests/demo-shop.spec.ts` | 있음 |
+| `worker/` | Temporal 큐 `external-ui-qa`의 `external.run` 활동만 받는 워커. bot-runtime 계약의 고정 사본은 `worker/contract/` | 있음. 배포 전 |
 | `e2e/expect/` | 기대값. 사람만 수정 | 계획 |
 | `config_test.go` | `e2e/` 설정과 CI `e2e` job의 안전장치 검사, 테스트의 `tc` 주석과 `tc/`의 대조 | 있음 |
 | `demo/` | 로컬 확인용 데모 웹앱과 구조화 서버 로그 | 있음 |
@@ -223,6 +225,51 @@ go run ./cmd/uiqa record --run <실행 id> --trigger <human|schedule|interject|b
 - CI artifact `ui-qa-spans-<실행 id>`. 보관 기간은 증거와 같음
 - `bot.uiqa.run_id`는 `--run`. 다시 실행한 TC는 원래 TC와 `bot.task_key`, `bot.uiqa.attempt`가 같아 이 값으로 구분함. 원인 후보는 확정 전의 값이라 span에 넣지 않음
 
+## 전용 워커
+
+`worker/`는 Temporal의 작업 큐 `external-ui-qa`에서 `external.run` 활동만 받아 `uiqa run`, `judge`, `evidence`를 차례로 돌리고 출력(`output.v1`)과 실행 기록(`record.Run`)을 돌려준다. 계약은 bot-runtime의 `docs/design/tasks/rt-uiqa.md`다. 모델은 부르지 않는다.
+
+```sh
+go build -o bin/ ./cmd/uiqa ./cmd/demo
+(cd e2e && npm ci --ignore-scripts && npx playwright install chromium)
+(cd worker && npm ci --ignore-scripts)
+node worker/src/main.ts
+```
+
+| 환경 변수 | 필수 | 값 |
+|---|---|---|
+| `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE` | 예 | Temporal 주소(`호스트:포트`)와 네임스페이스 |
+| `TEMPORAL_TLS_SERVER_CA_CERT_PATH`, `TEMPORAL_TLS_CLIENT_CERT_PATH`, `TEMPORAL_TLS_CLIENT_KEY_PATH`, `TEMPORAL_TLS_SERVER_NAME` | mTLS 서버면 넷 모두 | 모두 비우면 평문. 일부만 있으면 시작하지 않음. 시작할 때 한 번 읽으므로 인증서를 바꾸면 다시 시작함 |
+| `TEMPORAL_CODEC_KEYRING_FILE` | 예 | 페이로드 암호화 키 파일. 없거나 잘못되면 시작하지 않음 |
+| `WORKER_BUILD_ID` | 예 | 배포 버전. 배포 이름은 큐 이름. 같은 큐의 워크플로 워커와 같은 값 |
+| `UIQA_WORKER_PORTS` | 예 | 데모 서버가 쓸 `127.0.0.1` 포트 둘. `21801,21802`처럼 적음 |
+| `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, `PGSSLMODE`, `PGSSLROOTCERT` | 마지막 말고 예 | `PGSSLMODE`는 `verify-full`이나 `disable`(로컬) |
+| `WORKER_DATABASE_PASSWORD_FILE` | 예 | DB 비밀번호 파일 |
+| `WORKER_METRICS_ADDRESS` | 아니요 | SDK 지표를 `/metrics`로 낼 주소. 비우면 내지 않음 |
+
+- 큐의 현재 버전을 `WORKER_BUILD_ID`로 정해야 작업이 온다
+- `GH_TOKEN`, `GITHUB_TOKEN`, `ANTHROPIC_API_KEY`, `WORKER_ANTHROPIC_KEY_FILE`, `PGPASSWORD`가 있으면 시작하지 않는다
+- 증거는 `out/<작업 해시>-<활동 해시>-<시도 번호>/`에 남는다. `task.json`에 원래 `task_id`가 있다. 앞부분이 같으면 같은 작업이다
+- 자리를 잃거나 상한을 넘거나 취소되면 `uiqa`가 띄운 프로세스를 찾아 끝낸 뒤 활동을 끝낸다. 프로세스 그룹, 실행마다 다른 `TMPDIR`, 부모와 자식 관계로 찾는다
+  - 새 세션으로 떠나면서 `TMPDIR`를 지우거나 바꾼 프로세스는 부모가 2초 안에 끝나면 찾지 못해 남을 수 있다. macOS는 시스템에 든 명령(`/bin/sh` 등)의 환경 변수를 보여 주지 않아 같은 일이 생긴다
+  - `ps` 명령이 있어야 한다. 도중에 `ps`를 쓸 수 없게 되면 `uiqa`의 프로세스 그룹과 이미 세운 프로세스만 끝내고 활동은 실패한다
+  - 컨테이너에서는 PID 1이 끝난 자식을 거두는 init이어야 한다
+- `uiqa`, 데모 서버, 브라우저는 워커와 같은 사용자로 돈다. 비밀값을 환경 변수로 넘기지는 않지만 코덱 키, 클라이언트 인증서 키, DB 비밀번호 파일은 같은 사용자라 읽을 수 있다. 배포할 때 이 프로세스들을 그 파일을 읽지 못하는 다른 사용자로 띄워야 막힌다. 지금 워커에는 사용자를 바꿔 띄우는 기능이 없다
+- 오류 문구와 워커 로그에는 화면 글을 넣지 않는다. `uiqa`와 Playwright의 출력은 `out/<실행 id>/_raw/command.log`에만 있다
+- 이 저장소에 든 테스트를 실행한다. PR의 코드는 받아 실행하지 않으므로 GitHub 이벤트로 온 작업은 `external_task`로 거부한다. PR의 화면 QA는 이 저장소의 Actions가 한다
+
+확인
+
+```sh
+cd worker
+npx tsc --noEmit
+npm test
+npm run integration
+```
+
+- `npm test`는 `worker/contract/`의 골든 벡터를 모두 실행한다. 사본은 `worker/contract/SOURCE`에 적은 커밋의 파일이고 해시가 다르면 실패한다. 바꿀 때는 그 커밋의 `git ls-tree -r` 값으로 `SOURCE`도 고친다
+- `npm run integration`은 `temporal`, `initdb`, `postgres`, `go`, `git`이 PATH에 있어야 한다. 임시 폴더와 `127.0.0.1`의 빈 포트에 서버를 띄우고 끝나면 지운다. CI에서는 돌리지 않는다
+
 ## 실패 원인 분류
 
 저장소 루트에서 `judge` 뒤에 실행.
@@ -304,7 +351,11 @@ go run ./cmd/uiqa weekly --week 2026-W52 --runs <폴더> [--tc tc] [--triage tri
 | 환경 버그 | 「환경 버그 추적」의 묶음별 횟수, 처음과 마지막 시각, 상태. 고치지 않은 버그는 이 주에 나지 않아도 적음. 고친 뒤에 다시 난 버그는 그 수를 적음 |
 | 에이전트 TC 비율 | `approved` TC 가운데 `agent`의 비율과 `draft` 수. 보고를 만든 때의 `tc/` 기준 |
 
-- 비율은 백분율(소수점 첫째 자리)과 분자, 분모를 함께 적음. 분모가 0이면 `계산하지 않음(0건)`
+- 비율은 백분율(소수점 첫째 자리)과 분자, 분모를 함께 적음. 분모가 0이면 `자료 없음(0건)`
+- 잰 것이 없는 칸은 0이 아니라 `자료 없음`. 0은 재서 0이 나온 것만 뜻함
+  - approved 실행이 없는 주: TC 실행 수, 판정별 수, 실패 원인 분포, 환경 버그
+  - 실패가 있는데 하나도 확정하지 않은 주: flaky율. 미확정 실패 수를 함께 적음
+  - 실패한 실행에 원인 후보(`triage.json`)가 하나도 없는 주: 미확정 flaky 후보. 일부만 없으면 빠진 실행 수를 분포에 적음
 - 보고에는 숫자, 실행 id, TC id, 위반 코드, 확정 항목의 `note`만 넣음. 로그와 화면 문구는 넣지 않음
 - 단언 보호 결과는 PR의 CI 실행이 `out/<실행 id>/assertguard.json`에 남김. 위반은 그 단계를 실패로 만들지 않음. push 실행은 「검사하지 않은 실행」
 - 종료 코드: 0, 2 인자·주·확정 파일·환경 버그 등록 파일·TC 파일 오류나 끝나지 않은 주, 3 그 주의 실행 0개나 실행 자료를 읽지 못함, 4 파일 쓰기 실패나 이미 있음
@@ -351,6 +402,24 @@ go run ./cmd/uiqa mutate --run <실행 id> [--expect e2e/expect] [--doc <Markdow
 - 살아남은 것은 `::warning::`으로 보고만 함. 고치는 일은 사람이 함
 - 종료 코드: 0, 2 인자나 기대값 오류, 3 보고서·로그를 읽지 못함, 재지 못한 TC가 있음, 뒤집은 것이 0개, 4 `mutation.json`이나 `--doc` 파일이 이미 있음, `--doc`의 상위 폴더가 없음, 쓰기 실패
 - 시험 묶음의 측정 결과는 `docs/measurements/mutation.md`
+
+### spec 단언 뒤집기
+
+`e2e/tests/`의 `expect`에 적힌 문자열을 하나씩 뒤집어 그 테스트만 다시 실행하고, 뒤집어도 통과하는 단언을 찾음
+
+```sh
+(cd e2e && npm ci --ignore-scripts)
+go build -o bin/ ./cmd/demo ./cmd/uiqa
+UIQA_DEMO_BIN="$PWD/bin/demo" bin/uiqa mutate-spec --run <실행 id> [--commit HEAD]
+```
+
+- 커밋의 `e2e/`를 `out/<실행 id>/_spec/`에 풀어 그 사본에서만 뒤집음. 저장소의 spec과 기대값은 고치지 않음
+- 승인되지 않은 TC의 테스트도 돌림. 약한 단언을 찾는 측정이고 TC의 판정이 아님
+- `detected`(뒤집은 값 때문에 실패), `survived`(뒤집어도 통과, 약한 단언), `undecidable`(확인 못 함). 뒤집은 값이 쓰이지 않았거나 다른 이유로 실패한 것은 확인 못 함
+- 뒤집기 앞뒤에 뒤집지 않은 실행이 통과해야 결과를 씀. 불리지 않은 단언도 줄 번호로 적음
+- 결과는 `out/<실행 id>/mutation-spec.json`과 `mutation-spec.md`. 브라우저는 한 번에 하나만 뜨고 값마다 5초쯤 걸림
+- 종료 코드: 0, 2 인자나 커밋 오류, 3 측정하지 못했거나 확인 못 한 것이 있음, 4 결과를 쓰지 못함
+- 데모 TC 전체의 측정 결과는 `docs/measurements/mutation-spec.md`
 
 ## 단언 보호 검사
 
@@ -426,6 +495,7 @@ go run ./cmd/uiqa report-check --run <실행 id>   # skip, test.fail, 빈 실행
 | Playwright 테스트 실행 | 없음 | 없음 | 웹 페이지 |
 | Test Agents(planner, generator, healer) | 있음 | 모델 자격 증명만. GitHub 토큰 없음. bot-guard 샌드박스(쓰기는 `e2e/` 작업 사본, 네트워크는 데모 주소와 모델 API) | 웹 페이지 내용, 접근성 트리, 테스트 출력 |
 | `assertguard`, `judge`, `triage` | 없음(규칙 코드) | CI 기본 `contents: read` | git diff, 서버 로그 |
+| 전용 워커(`worker/`) | 없음 | GitHub 토큰과 모델 키 없음. Temporal 페이로드 코덱 키, Temporal 클라이언트 인증서, `slot_renew` 실행만 되는 DB 계정. `uiqa`와 브라우저에는 넘기지 않음 | 이벤트 본문, 웹 페이지 |
 | 가상 고객 실행기 | 있음(로컬 모델만) | 없음. 샌드박스 네트워크는 로컬 모델과 데모 주소만 | 웹 페이지 |
 
 - 에이전트의 변경은 작업 사본의 diff로만 나오고 PR은 사람이 올린다. 단언 변경은 `assertguard`와 사람 라벨을 거친다
@@ -446,7 +516,7 @@ golangci-lint run ./...
 go test -race ./...
 ```
 
-화면 테스트는 위 「화면 테스트」의 `npm ci --ignore-scripts`, `npx tsc --noEmit`, `uiqa tc lint`, `uiqa run`.
+화면 테스트는 위 「화면 테스트」의 `npm ci --ignore-scripts`, `npx tsc --noEmit`, `uiqa tc lint`, `uiqa run`. 전용 워커는 「전용 워커」의 확인 명령.
 
 ## 확인한 것과 못 한 것
 
@@ -478,10 +548,12 @@ go test -race ./...
 - 확인한 것(실패 분류): `report/testdata/errors.json`(실제 Playwright 1.66.1 실패 보고서)의 후보, fixture로 확정 파일 검사와 주간 분포(`go test -race ./...`, macOS arm64). 저장소 밖 사본에서 seed 제목 단언을 틀리게 바꿔 `run`, `judge`, `rerun`, `triage classify`를 돌리면 `demo-open`이 `unclassified`, 다시 실행은 `fail`
 - 못 한 것(실패 분류): 후보가 맞는 비율(확정이 쌓여야 비교 가능), ubuntu 러너의 오류 문구, 실패가 있는 CI 실행의 다시 실행과 두 번째 `record`
 - 확인한 것(기대값 뒤집기): fixture 테스트(`go test -race ./...`, macOS arm64), 시험 묶음의 실제 Playwright 실행에서 28개를 뒤집어 27개를 잡음(`docs/measurements/mutation.md`)
-- 못 한 것(기대값 뒤집기): 승인된 TC의 결과(#14 뒤). spec 안의 `expect`가 약한지와 기대값에 적지 않은 이벤트는 이 측정으로 찾지 못함
+- 못 한 것(기대값 뒤집기): 승인된 TC의 결과(#14 뒤). 기대값에 적지 않은 이벤트는 이 측정으로 찾지 못함
+- 확인한 것(spec 단언 뒤집기): 데모 TC 6개의 단언 값 19개를 실제 Chromium에서 뒤집어 모두 잡음(`docs/measurements/mutation-spec.md`). 약한 단언을 넣은 시험 묶음에서 살아남음, 불리지 않음, 다른 이유의 실패를 가름(`UIQA_BROWSER=1`, macOS arm64, #12)
+- 못 한 것(spec 단언 뒤집기): ubuntu 러너와 CI 실행. 감싼 `expect`의 테스트는 CI에서 건너뜀. 엉뚱한 요소를 보는 단언은 찾지 못함
 - 확인한 것(환경 버그 추적): 합성 고정 자료에서 같은 증상의 TC 3개가 초안 하나로 묶임, `undecidable`인 실패가 들어감, 고친 뒤 다시 난 버그가 주간 보고와 초안에 나옴(`go test -race ./...`, macOS arm64)
 - 못 한 것(환경 버그 추적): 실제 실행의 환경 실패로 묶음이 맞는지. 승인된 TC가 0개라 자료가 없음
-- 확인한 것(주간 보고): 합성 고정 자료의 집계와 보고, 명령의 종료 코드(`go test -race ./...`, macOS arm64). seed 실행의 CI artifact를 `gh run download`의 `-p`(맞는 artifact 1개), 전체(2개), `-n`으로 받은 세 폴더 모양을 `triage report`가 읽음
+- 확인한 것(주간 보고): 합성 고정 자료의 집계와 보고, 자료가 없거나 모자란 주의 「자료 없음」, 명령의 종료 코드(`go test -race ./...`, macOS arm64). seed 실행의 CI artifact를 `gh run download`의 `-p`(맞는 artifact 1개), 전체(2개), `-n`으로 받은 세 폴더 모양을 `triage report`가 읽음
 - 못 한 것(주간 보고): 실제 1주 보고(`selection.json`을 남기는 실행이 한 주 쌓이고 사람이 원인을 확정해야 함). 「사람이 찾은 사용성 문제 수」는 이 저장소에 자료가 없어 넣지 않음
 - 확인한 것(이슈 초안): 합성 고정 자료의 초안과 종료 코드, 파라미터와 `create_issue` 정의 사본의 대조, 흉내 낸 제안 API로 권한 밖 거부와 다시 보내도 제안 하나(`go test -race ./...`, macOS arm64, #19)
 - 못 한 것(이슈 초안): 실제 온톨로지에 제안하기, 실제 게시와 readback, 도입 전후 추가 질문 수, `gh run download`로 받은 실제 CI 실행의 초안, `Scan`에 없는 모양의 비밀값
@@ -491,3 +563,5 @@ go test -race ./...
 - 못 한 것(가상 고객): 실제 로컬 모델의 실행과 답의 품질, bot-guard 샌드박스 안 실행. 채택 기준(#15)이 없어 `vu run`은 결과를 내지 않음
 - 확인한 것(동시 실행 수 실험): 가짜 `kind`·`docker`와 흉내 낸 쿠버네티스 API로 조건 10개의 순서·동시 실행 수·이미지 조건, 멈춘 단계의 구분, 만든 것만 지우기(`go test -race ./...`, macOS arm64, #65)
 - 못 한 것(동시 실행 수 실험): 본 측정과 보고서. 이번에 옮긴 뒤로는 실제 kind에서 돌리지 않음
+- 확인한 것(전용 워커): 골든 벡터 전체와 단위 테스트(`npm test`, macOS arm64, Node 24.21.0). 실제 워커 프로세스를 Temporal 개발 서버 1.32.3, PostgreSQL 18, Chromium에 붙여 작업 하나, 60초보다 긴 실행, 자리를 잃은 뒤 다시 부르기, 취소, 시간 상한, 워커 재시작을 실행(`npm run integration`, 확인용 워크플로). `slot_renew`만 되는 DB 계정으로 접속. 돌려준 기록이 bot-record의 `Validate`를 통과
+- 못 한 것(전용 워커): bot-runtime의 Go 워크플로와 이은 실행과 대사, mTLS와 `verify-full` 접속, Linux 컨테이너에서 브라우저 끝내기, 승인된 TC의 실행(#14 뒤). `max_tokens`가 0보다 커도 모델을 부르지 않음

@@ -82,7 +82,7 @@ func Propose(ctx context.Context, cfg Config, a Agent, t Tester) (Proposal, erro
 		After:  []report.Problem{},
 	}
 	work := filepath.Join(dir, "work")
-	if err := unpack(work, base, cfg.NodeModules); err != nil {
+	if err := Unpack(work, base, cfg.NodeModules); err != nil {
 		return Proposal{}, err
 	}
 	if len(cfg.Failing) == 0 {
@@ -119,7 +119,7 @@ func Propose(ctx context.Context, cfg Config, a Agent, t Tester) (Proposal, erro
 	verify := filepath.Join(dir, "verify")
 	next := maps.Clone(base)
 	maps.Copy(next, changed)
-	if err := unpack(verify, next, cfg.NodeModules); err != nil {
+	if err := Unpack(verify, next, cfg.NodeModules); err != nil {
 		return Proposal{}, err
 	}
 	result, err := t.Test(ctx, verify)
@@ -171,8 +171,8 @@ func notPassed(result report.Report, failing []report.Test) []report.Problem {
 	return problems
 }
 
-// unpack은 새 폴더 root에 파일을 풀고 node_modules를 e2e/ 밖에 링크로 둔다. root가 있으면 오류다.
-func unpack(root string, files guard.Files, nodeModules string) error {
+// Unpack은 새 폴더 root에 파일을 풀고 node_modules를 e2e/ 밖에 링크로 둔다. root가 있으면 오류다.
+func Unpack(root string, files guard.Files, nodeModules string) error {
 	if err := os.MkdirAll(filepath.Dir(root), 0o755); err != nil {
 		return err
 	}

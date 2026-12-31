@@ -26,6 +26,7 @@ const (
 // CLI는 Dir(e2e)에서 npx --no-install playwright를 실행한다. 결과는 Dir/../out/<RunID>/_raw에 있다.
 type CLI struct {
 	Dir, RunID     string
+	Env            []string // 더할 환경 변수
 	Stdout, Stderr io.Writer
 }
 
@@ -34,7 +35,7 @@ func (c CLI) command(ctx context.Context, args ...string) *exec.Cmd {
 	cmd.Dir = c.Dir
 	// PLAYWRIGHT_JSON_*은 설정의 보고서 경로를 바꾼다.
 	cmd.Env = slices.DeleteFunc(cmd.Env, func(kv string) bool { return strings.HasPrefix(kv, "PLAYWRIGHT_JSON_") })
-	cmd.Env = append(cmd.Env, "UIQA_RUN_ID="+c.RunID)
+	cmd.Env = append(append(cmd.Env, c.Env...), "UIQA_RUN_ID="+c.RunID)
 	cmd.Stderr = c.Stderr
 	return cmd
 }
