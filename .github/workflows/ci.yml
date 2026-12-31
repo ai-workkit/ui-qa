@@ -47,6 +47,12 @@ jobs:
         working-directory: e2e
       - run: npx tsc --noEmit
         working-directory: e2e
+      - name: 가상 고객 실행기의 브라우저 확인
+        env:
+          VU_BROWSER: "1"
+        run: |
+          e2e/node_modules/.bin/tsc --noEmit -p experiments/virtual-users
+          go test -run Chromium ./experiments/virtual-users
       # 커밋한 에이전트 정의는 고정 버전의 생성물에 제한을 넣은 것과 같아야 한다.
       - name: 에이전트 정의 확인
         run: |

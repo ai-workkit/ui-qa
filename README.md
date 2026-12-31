@@ -61,7 +61,7 @@
 | `e2e/expect/` | 기대값. 사람만 수정 | 계획 |
 | `config_test.go` | `e2e/` 설정과 CI `e2e` job의 안전장치 검사, 테스트의 `tc` 주석과 `tc/`의 대조 | 있음 |
 | `demo/` | 로컬 확인용 데모 웹앱과 구조화 서버 로그 | 있음 |
-| `experiments/virtual-users/` | 가상 고객 실험 | 계획 |
+| `experiments/virtual-users/` | 가상 고객 실험. 페르소나, 로컬 모델 실행기 `vu`. 실행 방법은 `experiments/virtual-users/README.md` | 장치만 있음. 본 실험 전 |
 | `experiments/failure-cause/` | 실패 원인 판정의 오판율 실험. 일부러 넣은 결함과 실행기 `fc`. 실행 방법은 `experiments/failure-cause/README.md` | 장치만 있음. 본 실험 전 |
 | `docs/` | 설계 메모, 측정 결과. v0.1 구현 계약은 `docs/design/v0.1.md`, v0.2는 `docs/design/v0.2.md` | 있음 |
 
@@ -472,3 +472,5 @@ go test -race ./...
 - 못 한 것(주간 보고): 실제 1주 보고(`selection.json`을 남기는 실행이 한 주 쌓이고 사람이 원인을 확정해야 함). 「사람이 찾은 사용성 문제 수」는 이 저장소에 자료가 없어 넣지 않음
 - 확인한 것(이슈 초안): 합성 고정 자료의 초안과 종료 코드, 파라미터와 `create_issue` 정의 사본의 대조(`go test -race ./...`, macOS arm64)
 - 못 한 것(이슈 초안): 실제 게시와 readback(bot-guard#7), 도입 전후 추가 질문 수, `gh run download`로 받은 실제 CI 실행의 초안, `Scan`에 없는 모양의 비밀값
+- 확인한 것(가상 고객): 정해진 답을 주는 가짜 모델로 실행기와 기록, 외부 제공자·주소·커밋하지 않은 기준의 거부(`go test -race ./...`), 실제 Chromium으로 데모 주문까지의 조작과 데모 밖 주소 차단(`VU_BROWSER=1`, macOS arm64)
+- 못 한 것(가상 고객): 실제 로컬 모델의 실행과 답의 품질, bot-guard 샌드박스 안 실행. 채택 기준(#15)이 없어 `vu run`은 결과를 내지 않음
