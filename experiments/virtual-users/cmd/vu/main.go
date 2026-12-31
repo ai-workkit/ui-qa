@@ -1,4 +1,4 @@
-// Command vu는 가상 고객 실험(#16)을 실행한다. 저장소 루트에서 실행한다.
+// Command vu는 가상 고객 실험을 실행하고(#16) 실제 신호와 대조한다(#17). 저장소 루트에서 실행한다.
 package main
 
 import (
@@ -26,7 +26,9 @@ import (
 
 const (
 	usage = `사용법: vu run --run <실행 id> --provider <이름> --model <이름> --model-addr 127.0.0.1:<포트>
-              --demo-addr 127.0.0.1:<포트> [--persona <id>]`
+              --demo-addr 127.0.0.1:<포트> [--persona <id>]
+        vu report --run <실행 id> --virtual-log <가상 실행의 서버 로그>
+              --clicks <클릭 기록> --log <클릭을 모은 서버의 로그>`
 	dir          = "experiments/virtual-users/"
 	criteriaPath = dir + "criteria.md"
 )
@@ -62,6 +64,9 @@ func main() {
 }
 
 func run(ctx context.Context, args []string, stdout io.Writer, start startBrowser) error {
+	if len(args) > 0 && args[0] == "report" {
+		return report(ctx, args[1:], stdout)
+	}
 	if len(args) == 0 || args[0] != "run" {
 		return errUsage
 	}

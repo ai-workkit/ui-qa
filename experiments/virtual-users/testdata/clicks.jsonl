@@ -1,0 +1,31 @@
+{"at":"2026-01-02T03:00:01Z","session":"s1.rage.0","type":"view","path":"/"}
+{"at":"2026-01-02T03:00:02Z","session":"s1.rage.0","type":"click","path":"/","target":{"role":"button","name":"연필 담기"}}
+{"at":"2026-01-02T03:00:02.3Z","session":"s1.rage.0","type":"click","path":"/","target":{"role":"button","name":"연필 담기"}}
+{"at":"2026-01-02T03:00:02.6Z","session":"s1.rage.0","type":"click","path":"/","target":{"role":"button","name":"연필 담기"}}
+{"at":"2026-01-02T03:00:02.9Z","session":"s1.rage.0","type":"click","path":"/","target":{"role":"button","name":"연필 담기"}}
+{"at":"2026-01-02T03:00:05Z","session":"s1.rage.0","type":"click","path":"/","target":{"role":"link","name":"장바구니"}}
+{"at":"2026-01-02T03:00:05.1Z","session":"s1.rage.0","type":"view","path":"/cart"}
+{"at":"2026-01-02T03:00:11Z","session":"s1.order.0","type":"view","path":"/"}
+{"at":"2026-01-02T03:00:12Z","session":"s1.order.0","type":"click","path":"/","target":{"role":"button","name":"공책 담기"}}
+{"at":"2026-01-02T03:00:12.3Z","session":"s1.order.0","type":"click","path":"/","target":{"role":"button","name":"공책 담기"}}
+{"at":"2026-01-02T03:00:12.6Z","session":"s1.order.0","type":"click","path":"/","target":{"role":"button","name":"공책 담기"}}
+{"at":"2026-01-02T03:00:15Z","session":"s1.order.0","type":"click","path":"/","target":{"role":"link","name":"장바구니"}}
+{"at":"2026-01-02T03:00:15.1Z","session":"s1.order.0","type":"view","path":"/cart"}
+{"at":"2026-01-02T03:00:17Z","session":"s1.order.0","type":"click","path":"/cart","target":{"role":"link","name":"주문하기"}}
+{"at":"2026-01-02T03:00:17.1Z","session":"s1.order.0","type":"view","path":"/checkout"}
+{"at":"2026-01-02T03:00:19Z","session":"s1.order.0","type":"click","path":"/checkout","target":{"role":"textbox","name":"받는 사람"}}
+{"at":"2026-01-02T03:00:20Z","session":"s1.order.0","type":"click","path":"/checkout","target":{"role":"button","name":"주문 제출"}}
+{"at":"2026-01-02T03:00:31Z","session":"s1.submit.0","type":"view","path":"/"}
+{"at":"2026-01-02T03:00:32Z","session":"s1.submit.0","type":"click","path":"/","target":{"role":"link","name":"장바구니"}}
+{"at":"2026-01-02T03:00:32.1Z","session":"s1.submit.0","type":"view","path":"/cart"}
+{"at":"2026-01-02T03:00:34Z","session":"s1.submit.0","type":"click","path":"/cart","target":{"role":"link","name":"주문하기"}}
+{"at":"2026-01-02T03:00:34.1Z","session":"s1.submit.0","type":"view","path":"/checkout"}
+{"at":"2026-01-02T03:00:37Z","session":"s1.submit.0","type":"click","path":"/checkout","target":{"role":"button","name":"주문 제출"}}
+{"at":"2026-01-02T03:00:37.3Z","session":"s1.submit.0","type":"click","path":"/checkout","target":{"role":"button","name":"주문 제출"}}
+{"at":"2026-01-02T03:00:37.6Z","session":"s1.submit.0","type":"click","path":"/checkout","target":{"role":"button","name":"주문 제출"}}
+{"at":"2026-01-02T03:00:38Z","session":"s1.submit.0","type":"click","path":"/checkout","target":{"role":"button","name":"주문 제출"}}
+{"at":"2026-01-02T03:00:41Z","session":"s1.slow.0","type":"view","path":"/"}
+{"at":"2026-01-02T03:00:42Z","session":"s1.slow.0","type":"click","path":"/","target":{"role":"button","name":"지우개 담기"}}
+{"at":"2026-01-02T03:00:42.3Z","session":"s1.slow.0","type":"click","path":"/","target":{"role":"button","name":"지우개 담기"}}
+{"at":"2026-01-02T03:00:42.6Z","session":"s1.slow.0","type":"click","path":"/","target":{"role":"button","name":"지우개 담기"}}
+{"at":"2026-01-02T03:00:43.001Z","session":"s1.slow.0","type":"click","path":"/","target":{"role":"button","name":"지우개 담기"}}

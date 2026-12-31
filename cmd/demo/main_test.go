@@ -76,6 +76,22 @@ func TestRunRejectsExistingLog(t *testing.T) {
 	}
 }
 
+func TestRunRejectsExistingClicks(t *testing.T) {
+	dir := t.TempDir()
+	clicks := filepath.Join(dir, "clicks.jsonl")
+	if err := os.WriteFile(clicks, []byte("previous\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	code := run(stopped(t), []string{"--addr", "127.0.0.1:0", "--log", filepath.Join(dir, "server.jsonl"), "--clicks", clicks}, &stdout, &stderr)
+	if code != exitFail || stdout.Len() != 0 {
+		t.Errorf("code = %d, stdout = %q", code, &stdout)
+	}
+	if b, err := os.ReadFile(clicks); err != nil || string(b) != "previous\n" {
+		t.Errorf("clicks = %q, err = %v", b, err)
+	}
+}
+
 func TestRunBusyPortLeavesNoLog(t *testing.T) {
 	ln, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {

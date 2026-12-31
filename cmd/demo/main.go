@@ -38,6 +38,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (code int
 	fs.SetOutput(stderr)
 	addr := fs.String("addr", "", "127.0.0.1:<포트> (필수)")
 	logPath := fs.String("log", "", "새로 만들 서버 로그 파일 (필수)")
+	clicksPath := fs.String("clicks", "", "새로 만들 클릭 기록 파일. 적으면 화면에서 클릭을 모은다")
 	if err := fs.Parse(args); err != nil {
 		return exitUsage
 	}
@@ -58,21 +59,27 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (code int
 		return fail(exitFail, err)
 	}
 	defer func() { _ = ln.Close() }() // Serve가 이미 닫은 뒤에는 오류가 남
-	if err := os.MkdirAll(filepath.Dir(*logPath), 0o755); err != nil {
-		return fail(exitFail, err)
-	}
-	// O_EXCL: 앞 실행의 줄이 섞이면 같은 이벤트가 두 번 있는 것으로 판정된다.
-	f, err := os.OpenFile(*logPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
-	if err != nil {
-		return fail(exitFail, err)
-	}
-	defer func() {
+	closing := func(f *os.File) {
 		if err := f.Close(); err != nil {
 			code = fail(exitFail, err)
 		}
-	}()
+	}
+	f, err := createNew(*logPath)
+	if err != nil {
+		return fail(exitFail, err)
+	}
+	defer closing(f)
+	handler := demo.New(f)
+	if *clicksPath != "" {
+		clicks, err := createNew(*clicksPath)
+		if err != nil {
+			return fail(exitFail, err)
+		}
+		defer closing(clicks)
+		handler = demo.NewCollecting(f, clicks)
+	}
 
-	srv := &http.Server{Handler: demo.New(f), ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second}
 	if _, err := fmt.Fprintf(stdout, "listening %s\n", ln.Addr()); err != nil {
 		return fail(exitFail, err)
 	}
@@ -89,4 +96,12 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (code int
 		return fail(exitFail, errors.Join(err, srv.Close()))
 	}
 	return exitOK
+}
+
+// createNew는 이미 있는 파일을 열지 않는다. 앞 실행의 줄이 섞이면 같은 이벤트가 두 번 있는 것으로 판정된다.
+func createNew(path string) (*os.File, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return nil, err
+	}
+	return os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 }
