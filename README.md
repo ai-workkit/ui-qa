@@ -34,6 +34,7 @@
 | 경로 | 내용 | 상태 |
 |---|---|---|
 | `.github/workflows/ci.yml` | 이 저장소 CI. Go 검사(`check`)와 화면 테스트(`e2e`) | 있음 |
+| `.github/workflows/assertguard.yml` | PR의 단언 변경과 승인 확인(「단언 보호」) | 있음 |
 | `cmd/demo/` | 데모 서버 실행. `--addr 127.0.0.1:<포트> --log <파일>` | 있음 |
 | `serverlog/` | 서버 로그 한 줄의 형식과 읽기 | 있음 |
 | `cmd/assertguard/` | 보호 경로 단언·skip 변경 검사 명령 `check`와 승인 확인 `gate` | 있음 |
@@ -353,7 +354,9 @@ go run ./cmd/assertguard check --base origin/main --head HEAD [--json <파일>]
 - 종료 코드: 0 통과, 1 위반, 2 인자 오류, 3 확인 실패(git 실패, 없는 커밋, 심볼릭 링크, 서브모듈), 4 결과 저장 실패
 - CI `e2e` job은 PR 실행에서 `check` 결과를 증거 artifact에 남김(주간 보고의 집계 자료). 병합을 막지 않음
 - `go run`은 0이 아닌 종료 코드를 1로 바꿈. 코드를 구분하는 호출은 빌드한 파일로 실행
-- CI 워크플로(`.github/workflows/assertguard.yml`)는 아직 없음(#4). 지금 PR에서는 검사가 자동으로 돌지 않음
+- `.github/workflows/assertguard.yml`의 「단언 보호」 job이 PR마다 아래 `gate`를 실행. PR을 열거나 push하거나 라벨을 달고 뗄 때 돎
+  - base 브랜치의 검사 코드를 빌드해 씀. PR의 커밋은 객체만 받고 풀거나 실행하지 않음
+  - 필수 검사로 지정하지 않아 실패해도 병합은 막히지 않음(「승인 절차」의 저장소 설정)
 
 | 코드 | 조건 | 결과 |
 |---|---|---|
@@ -447,7 +450,8 @@ go test -race ./...
 - 확인한 것(단언 보호): `guard/testdata/`의 사례와 git 저장소 테스트(`go test -race ./...`, macOS arm64), seed 테스트 사본의 단언 삭제가 위반으로 나옴. 저장소 밖 사본에서 npm 설정 파일로 `@playwright/test`를 가리면 틀린 seed 단언이 통과하고(Playwright 1.66.1, npm 11.19.0) `check`는 `config_changed`로 1(#55). `e2e/binding.gyp`로 `@playwright/test`를 덮어쓰면 `npm ci` 뒤 틀린 seed 단언이 통과하고, `npm ci --ignore-scripts` 뒤에는 실패함(Playwright 1.66.1, npm 11.5.2, Node 22.17.0). `check`는 `config_changed`로 1(#74)
 - `/`를 정하지 못하는 자리: 값 뒤의 줄 첫머리, `>`, 점 없는 `of`, `as` 뒤의 예약어 타입, 같은 줄의 `}` 다음. 같은 줄로 옮기거나 괄호로 감싸면 읽힘
 - 확인한 것(승인 확인): `httptest`로 흉내 낸 API 응답(`go test -race ./...`, macOS arm64)
-- 못 한 것(승인 확인): 실제 PR에서의 `gate` 실행, `contents: read` 토큰으로 PR·라벨 이벤트·저장소 활동 읽기, 필수 검사와 Code Owners 설정
+- 확인한 것(단언 보호 워크플로): `assertguard.yml`에 적힌 명령을 고정 git 저장소의 clone과 흉내 낸 API로 실행하면 seed의 단언을 지운 PR은 1, 문서만 바꾼 PR은 0(`go test -race ./...`, macOS arm64). actionlint 1.7.12, zizmor 1.33.1 통과
+- 못 한 것(승인 확인): 실제 PR에서의 `gate` 실행, `contents: read` 토큰으로 PR·라벨 이벤트·저장소 활동 읽기(인증 없는 요청은 셋 다 200), 필수 검사와 Code Owners 설정
 - 못 한 것(단언 보호): TypeScript 전체 문법. `/` 판별은 앞 토큰으로만 하므로 다르게 읽는 자리가 더 남아 있을 수 있음(`void {}` 다음 줄의 `/`는 `tsc` 타입 오류에만 걸림). 실제 모델이 낸 결과에 대한 수리 검사
 - 확인한 것(화면 테스트): macOS arm64(Node 24.21.0)에서 seed 테스트 통과, `x-test-id`가 화면 이동, 페이지 안 `fetch`, `request` fixture 요청의 서버 로그에 남음
 - 확인한 것(서버 로그 판정): 로그·기대값·화면 fixture와 데모 처리기가 쓴 로그의 판정(`go test -race ./...`, macOS arm64), seed 실행의 `demo-open`이 `needs_check`(`no_expectation`). 저장소 밖 사본에서 실제 Playwright 화면 첨부가 `no_baseline`, 같은 실행 방식의 두 번째 화면이 `pass`
@@ -461,7 +465,7 @@ go test -race ./...
 - 못 한 것(TC 초안): 실제 모델 호출. 초안의 품질과 비용, 문서와 앱의 차이를 모델이 찾는 비율, 지시문이 형식을 지키게 하는지.
 - 확인한 것(TC 선택): 가짜 `npx`와 fixture로 검사·선택·종료 코드(`go test -race ./...`, macOS arm64), 승인된 TC가 0개인 저장소에서 `uiqa run --seed-when-empty`가 실제 Playwright로 seed만 실행, 저장소 밖 사본에서 describe·태그·정규식 문자가 든 제목의 승인 TC를 실제로 골라 실행, 이름 없는 describe 안의 승인 TC도 골라 실행(macOS arm64, #46)
 - 확인한 것(데모 상점 TC): 저장소 밖 사본에서 초안 5건을 `approved`로 바꾸고 임시 기대값을 넣으면 `uiqa run`이 5개를 모두 골라 통과(macOS arm64, Node 24.21.0, #48)
-- 못 한 것(TC 선택): 승인된 TC의 CI 실행(#14 뒤). 그 전까지 CI는 seed만 실행하고 `demo-shop.spec.ts`는 타입 검사와 TC id 대조만 함. 「단언 보호」 워크플로(#4)가 없어 `case_approved`는 PR에서 자동으로 돌지 않음
+- 못 한 것(TC 선택): 승인된 TC의 CI 실행(#14 뒤). 그 전까지 CI는 seed만 실행하고 `demo-shop.spec.ts`는 타입 검사와 TC id 대조만 함. `case_approved`는 「단언 보호」 워크플로가 PR에서 검사함
 - 확인한 것(실패 분류): `report/testdata/errors.json`(실제 Playwright 1.66.1 실패 보고서)의 후보, fixture로 확정 파일 검사와 주간 분포(`go test -race ./...`, macOS arm64). 저장소 밖 사본에서 seed 제목 단언을 틀리게 바꿔 `run`, `judge`, `rerun`, `triage classify`를 돌리면 `demo-open`이 `unclassified`, 다시 실행은 `fail`
 - 못 한 것(실패 분류): 후보가 맞는 비율(확정이 쌓여야 비교 가능), ubuntu 러너의 오류 문구, 실패가 있는 CI 실행의 다시 실행과 두 번째 `record`
 - 확인한 것(기대값 뒤집기): fixture 테스트(`go test -race ./...`, macOS arm64), 시험 묶음의 실제 Playwright 실행에서 28개를 뒤집어 27개를 잡음(`docs/measurements/mutation.md`)

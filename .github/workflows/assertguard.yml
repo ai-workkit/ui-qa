@@ -1,0 +1,41 @@
+name: assertguard
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+permissions: {}
+jobs:
+  # 필수 검사로 지정하는 이름이다. 건너뛴 job은 성공으로 처리되므로 if를 두지 않는다.
+  assertguard:
+    name: 단언 보호
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # 검사 코드는 base의 것을 쓴다. PR이 고친 검사로 자기 변경을 통과시키지 못하게 한다.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      # ci.yml은 같은 PR 범위의 캐시에 PR 코드의 빌드 결과를 남긴다. 그 캐시로 검사 코드를 빌드하지 않는다.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: 검사 빌드
+        run: go build -o "$RUNNER_TEMP/assertguard" ./cmd/assertguard
+      # 객체만 받고 작업 폴더에 풀지 않는다.
+      - name: PR의 커밋 받기
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --quiet --no-tags origin "refs/pull/$PR_NUMBER/head"
+      - name: 단언 변경과 승인 확인
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          "$RUNNER_TEMP/assertguard" gate --repo "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" \
+            --base "$BASE_SHA" --head "$HEAD_SHA" --summary "$GITHUB_STEP_SUMMARY"
