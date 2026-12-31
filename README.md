@@ -63,6 +63,7 @@
 | `config_test.go` | `e2e/` 설정과 CI `e2e` job의 안전장치 검사, 테스트의 `tc` 주석과 `tc/`의 대조 | 있음 |
 | `demo/` | 로컬 확인용 데모 웹앱과 구조화 서버 로그 | 있음 |
 | `experiments/virtual-users/` | 가상 고객 실험. 페르소나, 로컬 모델 실행기, 실제 신호와의 대조 보고(`vu`). 실행 방법은 `experiments/virtual-users/README.md` | 장치만 있음. 본 실험 전 |
+| `experiments/parallelism/` | 동시 실행 수에 따른 E2E 시간과 실패율 실험. kind 클러스터와 실행기 `bench`. 실행 방법은 `experiments/parallelism/README.md` | 장치만 있음. 본 측정 전 |
 | `experiments/failure-cause/` | 실패 원인 판정의 오판율 실험. 일부러 넣은 결함과 실행기 `fc`. 실행 방법은 `experiments/failure-cause/README.md` | 장치만 있음. 본 실험 전 |
 | `docs/` | 설계 메모, 측정 결과. v0.1 구현 계약은 `docs/design/v0.1.md`, v0.2는 `docs/design/v0.2.md` | 있음 |
 
@@ -485,3 +486,5 @@ go test -race ./...
 - 확인한 것(실제 신호 대조): 합성 고정 세션의 rage click 경계(3번, 4번, 정확히 1초), 이탈, 겹침률, 깔때기 차이와 기준별 표시(`go test -race ./...`), 실제 Chromium에서 모은 클릭에 입력한 이름이 없음(`VU_BROWSER=1`), 수집을 켠 데모에서도 `demo-shop.spec.ts` 통과(macOS arm64, #17)
 - 못 한 것(실제 신호 대조): 사전 기준 대비 보고 1회. 채택 기준(#15)과 가상 고객의 실행 결과가 없음. 실제 고객의 신호는 다루지 않음
 - 못 한 것(가상 고객): 실제 로컬 모델의 실행과 답의 품질, bot-guard 샌드박스 안 실행. 채택 기준(#15)이 없어 `vu run`은 결과를 내지 않음
+- 확인한 것(동시 실행 수 실험): 가짜 `kind`·`docker`와 흉내 낸 쿠버네티스 API로 조건 10개의 순서·동시 실행 수·이미지 조건, 멈춘 단계의 구분, 만든 것만 지우기(`go test -race ./...`, macOS arm64, #65)
+- 못 한 것(동시 실행 수 실험): 본 측정과 보고서. 이번에 옮긴 뒤로는 실제 kind에서 돌리지 않음
