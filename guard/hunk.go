@@ -111,9 +111,9 @@ func (s *source) insertedInto(r lineRange, from, to int) bool {
 	return s.touched(r, from, to) && (s.touched(r, 0, from) || s.touched(r, to, len(s.lines)))
 }
 
-// assertions는 'expect(' 나 'expect.'가 든 문장이다.
-func (s *source) assertions() []span {
-	var out []span
+// expects는 'expect(' 나 'expect.'의 토큰 위치다.
+func (s *source) expects() []int {
+	var out []int
 	for i, t := range s.toks {
 		if t.text != "expect" {
 			continue
@@ -121,8 +121,17 @@ func (s *source) assertions() []span {
 		switch {
 		case s.is(i+1, js.OpenParenToken), s.is(i+1, js.DotToken), s.is(i+1, js.OptChainToken),
 			s.is(i+1, js.OpenBracketToken), s.is(i+1, js.LtToken):
-			out = append(out, s.stmts[t.stmt])
+			out = append(out, i)
 		}
+	}
+	return out
+}
+
+// assertions는 'expect(' 나 'expect.'가 든 문장이다.
+func (s *source) assertions() []span {
+	var out []span
+	for _, i := range s.expects() {
+		out = append(out, s.stmts[s.toks[i].stmt])
 	}
 	return out
 }
