@@ -1,0 +1,9 @@
+{
+  "extends": "../../e2e/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM"],
+    "paths": { "@playwright/test": ["../../e2e/node_modules/@playwright/test"] },
+    "typeRoots": ["../../e2e/node_modules/@types"]
+  },
+  "include": ["browser.ts"]
+}

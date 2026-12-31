@@ -1,0 +1,77 @@
+# 가상 고객
+
+이슈 #16. 로컬 모델이 흉내 낸 사람으로 데모 상점을 써 보고 단계를 기록함
+
+- 결과는 가설. 실제 신호와 겹치는지는 #17에서 봄
+- 고객 화면을 읽는 실험이라 모델은 이 기계의 것만 씀
+
+## 지금 상태
+
+- 장치는 있음. 실제 모델로 실행한 적 없음
+- 채택 기준(#15)을 사람이 정해 `criteria.md`로 커밋하기 전에는 `vu run`이 종료 코드 2로 끝남
+- bot-guard 샌드박스 안에서는 아직 실행되지 않음(「한계」)
+
+## 실행
+
+저장소 루트에서 실행. `e2e/`에서 `npm ci --ignore-scripts`와 `npx playwright install chromium`을 먼저 함
+
+```sh
+go run ./cmd/demo --addr 127.0.0.1:20930 --log out/virtual-users/<실행 id>.server.jsonl   # 다른 터미널
+go build -o out/vu ./experiments/virtual-users/cmd/vu
+out/vu run --run <실행 id> --provider ollama --model <이름> \
+  --model-addr 127.0.0.1:11434 --demo-addr 127.0.0.1:20930
+```
+
+- `personas.yaml`의 가상 고객을 차례로 한 번씩 실행. `--persona <id>`는 하나만
+- 모델 서버는 OpenAI 호환 `/v1/chat/completions`. 단계마다 한 번 부르고 도구를 넘기지 않음
+- 커밋하지 않은 변경이 있거나 같은 실행 id의 결과가 있으면 거부
+
+| 종료 코드 | 뜻 |
+|---|---|
+| 0 | 모든 가상 고객이 `claimed_done`, `gave_up`, `step_limit` 가운데 하나로 끝남 |
+| 1 | 실행 실패. 그때까지의 단계는 기록에 남음 |
+| 2 | 사용법 오류, 외부 모델 설정, 기준 문서 없음 |
+
+## 외부로 나가지 않게 하는 것
+
+| 막는 것 | 방법 |
+|---|---|
+| 외부 제공자 | `--provider`는 `llama_cpp`, `lm_studio`, `ollama`, `vllm`만 |
+| Ollama 클라우드 모델 | 이름이 `-cloud`나 `:cloud`로 끝나면 거부. 로컬 서버가 입력을 밖으로 넘기는 모델 |
+| 다른 주소의 모델 | `--model-addr`는 `127.0.0.1:<포트>`만. `localhost`도 거부. 다른 주소로 보내는 응답(redirect)을 따르지 않고 환경 변수의 프록시를 쓰지 않음 |
+| 데모 밖 화면 | `--demo-addr`는 `127.0.0.1:<포트>`만. 브라우저는 그 주소만 바로 열고 나머지 요청은 듣는 곳이 없는 프록시로 보내 실패 |
+| 외부 제공자의 기록 | span은 `bot.data_scope=customer`. 위 목록 밖의 제공자면 `Validate`가 거부 |
+
+127.0.0.1의 서버가 다시 밖으로 넘기는 것(터널, 중계 서버, 이름을 바꾼 클라우드 모델)은 알 수 없음
+
+## 기록
+
+`out/virtual-users/<실행 id>/`에 가상 고객마다 `<id>.json` 하나와 `spans.jsonl`
+
+| 필드 | 뜻 |
+|---|---|
+| `outcome` | 끝난 까닭. `claimed_done`은 모델의 말이고 목표를 이뤘다는 판정이 아님 |
+| `test_id` | 데모 서버 로그의 `test_id`. 주문이 실제로 됐는지는 이 값으로 서버 로그에서 봄 |
+| `criteria` | 실행 전에 커밋한 `criteria.md`의 git blob |
+| `hypothesis` | 늘 `true` |
+| `steps[].at`, `path`, `path_after` | 행동을 시작한 시각, 행동 전과 뒤의 화면 |
+| `steps[].action`, `target`, `reason` | 행동, 요소의 종류와 이름, 모델이 말한 이유 |
+| `steps[].repeat_click` | 같은 화면의 같은 요소를 잇달아 누른 횟수. 처음이 1, 누른 것이 아니면 0 |
+| `steps[].returned` | 전에 본 다른 화면으로 돌아감. 뒤로 가기와 링크 모두 |
+
+- `fill`에 쓴 글은 남기지 않음. 이유와 요소 이름에 옮겨 적은 것도 `[가림]`으로 바꿈
+
+## 한계
+
+- 샌드박스: bot-guard의 샌드박스는 127.0.0.1도 자기 프록시(`HTTP_PROXY`)로만 열어 줌. `vu`와 브라우저는 프록시를 쓰지 않아 그 안에서는 접속에 실패함. 프록시를 받아들이면 127.0.0.1만 허용한다는 뜻이 프록시 쪽 기계에 달리므로 방식을 사람이 정한 뒤에 넣음
+- 단계 사이에 모델의 응답 시간이 들어가므로 `at`의 간격은 사람의 클릭 간격이 아님. 1초 안의 반복 클릭(rage click)은 이 기록에 나오지 않음. 대신 `repeat_click`을 씀
+- 누른 뒤 0.3초와 화면 이동을 기다림. 그보다 늦게 바뀌는 화면은 다음 단계에서 보임
+- 새 창, 내려받기, iframe 안의 요소, 스크롤은 다루지 않음
+- 모델이 형식에 맞지 않게 답하면 다시 묻지 않고 `invalid_answer`로 끝냄
+
+## 테스트
+
+```sh
+go test ./experiments/virtual-users/...
+VU_BROWSER=1 go test -run Chromium ./experiments/virtual-users   # 실제 브라우저와 데모. CI의 e2e job
+```
