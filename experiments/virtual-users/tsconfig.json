@@ -5,5 +5,5 @@
     "paths": { "@playwright/test": ["../../e2e/node_modules/@playwright/test"] },
     "typeRoots": ["../../e2e/node_modules/@types"]
   },
-  "include": ["browser.ts"]
+  "include": ["browser.ts", "testdata/*.ts"]
 }

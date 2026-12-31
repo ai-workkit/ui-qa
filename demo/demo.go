@@ -2,6 +2,7 @@
 package demo
 
 import (
+	"bytes"
 	"embed"
 	"encoding/json"
 	"errors"
@@ -48,6 +49,7 @@ type session struct {
 }
 
 type shop struct {
+	script   string // 화면의 </body> 앞에 넣는 글
 	mu       sync.Mutex
 	sessions map[string]*session
 }
@@ -67,7 +69,7 @@ func (s *shop) handlers() map[string]map[string]func(*http.Request) response {
 		"/api/orders": {http.MethodPost: s.submitOrder},
 	}
 	for path, name := range pageFiles {
-		routes[path] = map[string]func(*http.Request) response{http.MethodGet: page(name)}
+		routes[path] = map[string]func(*http.Request) response{http.MethodGet: s.page(name)}
 	}
 	return routes
 }
@@ -98,8 +100,10 @@ func Pages() (map[string][]byte, error) {
 }
 
 // New는 요청마다 log에 JSON 한 줄을 쓰는 데모 상점 처리기를 만든다.
-func New(log io.Writer) http.Handler {
-	s := &shop{sessions: map[string]*session{}}
+func New(log io.Writer) http.Handler { return newShop(log, "") }
+
+func newShop(log io.Writer, script string) http.Handler {
+	s := &shop{script: script, sessions: map[string]*session{}}
 	routes := s.handlers()
 	return logged(log, func(r *http.Request) response {
 		methods, ok := routes[r.URL.Path]
@@ -131,12 +135,13 @@ func CheckAddr(addr string) error {
 	return nil
 }
 
-func page(name string) func(*http.Request) response {
+func (s *shop) page(name string) func(*http.Request) response {
 	return func(*http.Request) response {
 		body, err := static.ReadFile("static/" + name)
 		if err != nil {
 			panic(err) // 빌드에 넣은 파일이 없는 것은 코드 오류
 		}
+		body = bytes.Replace(body, []byte("</body>"), []byte(s.script+"</body>"), 1)
 		return response{status: http.StatusOK, event: "page.viewed", contentType: "text/html; charset=utf-8", body: body}
 	}
 }

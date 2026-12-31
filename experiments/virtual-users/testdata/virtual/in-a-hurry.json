@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "hypothesis": true,
+  "run_id": "r1",
+  "persona": "in-a-hurry",
+  "test_id": "r1.in-a-hurry.0",
+  "bot_version": "0000000000000000000000000000000000000000",
+  "prompt_version": "0123456789ab",
+  "criteria": "",
+  "provider": "ollama",
+  "request_model": "small",
+  "response_model": "small",
+  "input_tokens": 1,
+  "output_tokens": 1,
+  "started_at": "2026-01-02T03:01:39Z",
+  "ended_at": "2026-01-02T03:01:58Z",
+  "outcome": "gave_up",
+  "steps": [
+    {
+      "step": 1,
+      "at": "2026-01-02T03:01:40Z",
+      "path": "/",
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "연필 담기"
+      },
+      "reason": "합성 기록",
+      "path_after": "/",
+      "repeat_click": 1,
+      "returned": false
+    },
+    {
+      "step": 2,
+      "at": "2026-01-02T03:01:43Z",
+      "path": "/",
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "연필 담기"
+      },
+      "reason": "합성 기록",
+      "path_after": "/",
+      "repeat_click": 2,
+      "returned": false
+    },
+    {
+      "step": 3,
+      "at": "2026-01-02T03:01:46Z",
+      "path": "/",
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "연필 담기"
+      },
+      "reason": "합성 기록",
+      "path_after": "/",
+      "repeat_click": 3,
+      "returned": false
+    },
+    {
+      "step": 4,
+      "at": "2026-01-02T03:01:49Z",
+      "path": "/",
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "연필 담기"
+      },
+      "reason": "합성 기록",
+      "path_after": "/",
+      "repeat_click": 4,
+      "returned": false
+    },
+    {
+      "step": 5,
+      "at": "2026-01-02T03:01:52Z",
+      "path": "/",
+      "action": "click",
+      "target": {
+        "role": "link",
+        "name": "장바구니"
+      },
+      "reason": "합성 기록",
+      "path_after": "/cart",
+      "repeat_click": 1,
+      "returned": false
+    },
+    {
+      "step": 6,
+      "at": "2026-01-02T03:01:55Z",
+      "path": "/cart",
+      "action": "give_up",
+      "reason": "합성 기록",
+      "path_after": "/cart",
+      "repeat_click": 0,
+      "returned": false
+    }
+  ]
+}

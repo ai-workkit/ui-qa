@@ -35,7 +35,7 @@
 |---|---|---|
 | `.github/workflows/ci.yml` | 이 저장소 CI. Go 검사(`check`)와 화면 테스트(`e2e`) | 있음 |
 | `.github/workflows/assertguard.yml` | PR의 단언 변경과 승인 확인(「단언 보호」) | 있음 |
-| `cmd/demo/` | 데모 서버 실행. `--addr 127.0.0.1:<포트> --log <파일>` | 있음 |
+| `cmd/demo/` | 데모 서버 실행. `--addr 127.0.0.1:<포트> --log <파일> [--clicks <파일>]` | 있음 |
 | `serverlog/` | 서버 로그 한 줄의 형식과 읽기 | 있음 |
 | `cmd/assertguard/` | 보호 경로 단언·skip 변경 검사 명령 `check`와 승인 확인 `gate` | 있음 |
 | `guard/` | 단언·skip 변경 검사 규칙, 수리 검사, 사람 승인 확인. 사례는 `guard/testdata/` | 있음 |
@@ -62,7 +62,7 @@
 | `e2e/expect/` | 기대값. 사람만 수정 | 계획 |
 | `config_test.go` | `e2e/` 설정과 CI `e2e` job의 안전장치 검사, 테스트의 `tc` 주석과 `tc/`의 대조 | 있음 |
 | `demo/` | 로컬 확인용 데모 웹앱과 구조화 서버 로그 | 있음 |
-| `experiments/virtual-users/` | 가상 고객 실험. 페르소나, 로컬 모델 실행기 `vu`. 실행 방법은 `experiments/virtual-users/README.md` | 장치만 있음. 본 실험 전 |
+| `experiments/virtual-users/` | 가상 고객 실험. 페르소나, 로컬 모델 실행기, 실제 신호와의 대조 보고(`vu`). 실행 방법은 `experiments/virtual-users/README.md` | 장치만 있음. 본 실험 전 |
 | `experiments/failure-cause/` | 실패 원인 판정의 오판율 실험. 일부러 넣은 결함과 실행기 `fc`. 실행 방법은 `experiments/failure-cause/README.md` | 장치만 있음. 본 실험 전 |
 | `docs/` | 설계 메모, 측정 결과. v0.1 구현 계약은 `docs/design/v0.1.md`, v0.2는 `docs/design/v0.2.md` | 있음 |
 
@@ -74,6 +74,11 @@ go run ./cmd/demo --addr 127.0.0.1:20930 --log out/manual/_raw/server.jsonl
 
 - 화면 `/`(상품 목록), `/cart`, `/checkout`. API와 이벤트 이름은 `docs/design/v0.1.md` #1 절
 - `--addr`과 `--log`는 필수. 로그 파일이 이미 있으면 종료 코드 1
+- `--clicks <파일>`을 적을 때만 클릭을 모음. 적지 않으면 화면과 요청 목록이 그대로이고, 화면 테스트는 적지 않고 띄움
+  - 화면에 `demo/static/collect.js`를 넣고, 화면을 열거나 누를 때마다 파일에 한 줄(`at`, `session`, `type`, `path`, `target`)을 씀. 필드의 뜻은 `demo/clicks.go`의 `Event`
+  - 입력한 값과 키 입력은 읽지 않음. 요소의 이름도 상점이 정한 것만 남기고 나머지는 서버가 `[가림]`으로 바꿈. 가림을 끄는 설정은 없음
+  - `x-test-id`가 있는 합성 세션만 받음. 손으로 연 브라우저의 클릭은 남지 않음
+  - 수집 요청(`POST /collect`)은 서버 로그에 남기지 않음. 판정이 제품의 쓰기로 세지 않게 함
 
 ## 화면 테스트
 
@@ -477,4 +482,6 @@ go test -race ./...
 - 확인한 것(이슈 초안): 합성 고정 자료의 초안과 종료 코드, 파라미터와 `create_issue` 정의 사본의 대조(`go test -race ./...`, macOS arm64)
 - 못 한 것(이슈 초안): 실제 게시와 readback(bot-guard#7), 도입 전후 추가 질문 수, `gh run download`로 받은 실제 CI 실행의 초안, `Scan`에 없는 모양의 비밀값
 - 확인한 것(가상 고객): 정해진 답을 주는 가짜 모델로 실행기와 기록, 외부 제공자·주소·커밋하지 않은 기준의 거부(`go test -race ./...`), 실제 Chromium으로 데모 주문까지의 조작과 데모 밖 주소 차단(`VU_BROWSER=1`, macOS arm64)
+- 확인한 것(실제 신호 대조): 합성 고정 세션의 rage click 경계(3번, 4번, 정확히 1초), 이탈, 겹침률, 깔때기 차이와 기준별 표시(`go test -race ./...`), 실제 Chromium에서 모은 클릭에 입력한 이름이 없음(`VU_BROWSER=1`), 수집을 켠 데모에서도 `demo-shop.spec.ts` 통과(macOS arm64, #17)
+- 못 한 것(실제 신호 대조): 사전 기준 대비 보고 1회. 채택 기준(#15)과 가상 고객의 실행 결과가 없음. 실제 고객의 신호는 다루지 않음
 - 못 한 것(가상 고객): 실제 로컬 모델의 실행과 답의 품질, bot-guard 샌드박스 안 실행. 채택 기준(#15)이 없어 `vu run`은 결과를 내지 않음
