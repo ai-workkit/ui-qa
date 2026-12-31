@@ -33,7 +33,7 @@
 | `report.Check` | 다시 실행한 결과의 skip, `test.fail`, 재시도를 거부 | `uiqa heal`, `uiqa report-check` |
 | CI | PR의 실행 결과를 `report-check`가 다시 봄 | `ci.yml` |
 
-- 단언 변경의 PR 검사(`assertguard gate`)를 돌리는 워크플로는 아직 없음(#4)
+- 단언 변경의 PR 검사(`assertguard gate`)는 `assertguard.yml`이 돌림
 
 ## healer 실행
 
