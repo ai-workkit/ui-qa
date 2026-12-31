@@ -12,6 +12,7 @@
 
 - 규칙 코드(단언 보호 검사기, 서버 로그 판정, 실패 원인 집계, 기록)는 Go. 다른 ai-workkit 저장소와 `record` 패키지를 공유하기 위함
 - 화면 테스트는 TypeScript(`e2e/`). Playwright Test Agents(planner, generator, healer)는 `@playwright/test`에만 있음
+- 전용 워커는 TypeScript(`worker/`). 판정은 하지 않고 `uiqa`를 부름. bot-runtime의 계약이 다른 언어에서도 지켜지는지 보는 자리
 
 ## 하는 일
 
@@ -33,7 +34,7 @@
 
 | 경로 | 내용 | 상태 |
 |---|---|---|
-| `.github/workflows/ci.yml` | 이 저장소 CI. Go 검사(`check`)와 화면 테스트(`e2e`) | 있음 |
+| `.github/workflows/ci.yml` | 이 저장소 CI. Go 검사(`check`), 전용 워커(`worker`), 화면 테스트(`e2e`) | 있음 |
 | `.github/workflows/assertguard.yml` | PR의 단언 변경과 승인 확인(「단언 보호」) | 있음 |
 | `cmd/demo/` | 데모 서버 실행. `--addr 127.0.0.1:<포트> --log <파일> [--clicks <파일>]` | 있음 |
 | `serverlog/` | 서버 로그 한 줄의 형식과 읽기 | 있음 |
@@ -59,6 +60,7 @@
 | `specs/` | 기획 문서. `demo-shop.md`는 합성 문서(`e2e/specs/`는 Playwright planner의 계획) | 있음 |
 | `runner/` | 승인된 에이전트용 TC 선택과 Playwright 실행 | 있음 |
 | `e2e/` | Playwright 프로젝트(TypeScript). seed 테스트 `tests/seed.spec.ts`, 데모 상점 TC의 테스트 `tests/demo-shop.spec.ts` | 있음 |
+| `worker/` | Temporal 큐 `external-ui-qa`의 `external.run` 활동만 받는 워커. bot-runtime 계약의 고정 사본은 `worker/contract/` | 있음. 배포 전 |
 | `e2e/expect/` | 기대값. 사람만 수정 | 계획 |
 | `config_test.go` | `e2e/` 설정과 CI `e2e` job의 안전장치 검사, 테스트의 `tc` 주석과 `tc/`의 대조 | 있음 |
 | `demo/` | 로컬 확인용 데모 웹앱과 구조화 서버 로그 | 있음 |
@@ -222,6 +224,47 @@ go run ./cmd/uiqa record --run <실행 id> --trigger <human|schedule|interject|b
 - 종료 코드: 0 기록함(판정과 무관), 2 인자 오류, 3 판정 결과 없음 또는 단언 검사를 하지 못함(둘 다 span을 남김), 4 `Validate` 실패(한 줄도 쓰지 않음)나 파일 쓰기 실패
 - CI artifact `ui-qa-spans-<실행 id>`. 보관 기간은 증거와 같음
 - `bot.uiqa.run_id`는 `--run`. 다시 실행한 TC는 원래 TC와 `bot.task_key`, `bot.uiqa.attempt`가 같아 이 값으로 구분함. 원인 후보는 확정 전의 값이라 span에 넣지 않음
+
+## 전용 워커
+
+`worker/`는 Temporal의 작업 큐 `external-ui-qa`에서 `external.run` 활동만 받아 `uiqa run`, `judge`, `evidence`를 차례로 돌리고 출력(`output.v1`)과 실행 기록(`record.Run`)을 돌려준다. 계약은 bot-runtime의 `docs/design/tasks/rt-uiqa.md`다. 모델은 부르지 않는다.
+
+```sh
+go build -o bin/ ./cmd/uiqa ./cmd/demo
+(cd e2e && npm ci --ignore-scripts && npx playwright install chromium)
+(cd worker && npm ci --ignore-scripts)
+node worker/src/main.ts
+```
+
+| 환경 변수 | 필수 | 값 |
+|---|---|---|
+| `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE` | 예 | Temporal 주소(`호스트:포트`)와 네임스페이스 |
+| `TEMPORAL_TLS_SERVER_CA_CERT_PATH`, `TEMPORAL_TLS_CLIENT_CERT_PATH`, `TEMPORAL_TLS_CLIENT_KEY_PATH`, `TEMPORAL_TLS_SERVER_NAME` | mTLS 서버면 넷 모두 | 모두 비우면 평문. 일부만 있으면 시작하지 않음. 시작할 때 한 번 읽으므로 인증서를 바꾸면 다시 시작함 |
+| `TEMPORAL_CODEC_KEYRING_FILE` | 예 | 페이로드 암호화 키 파일. 없거나 잘못되면 시작하지 않음 |
+| `WORKER_BUILD_ID` | 예 | 배포 버전. 배포 이름은 큐 이름. 같은 큐의 워크플로 워커와 같은 값 |
+| `UIQA_WORKER_PORTS` | 예 | 데모 서버가 쓸 `127.0.0.1` 포트 둘. `21801,21802`처럼 적음 |
+| `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, `PGSSLMODE`, `PGSSLROOTCERT` | 마지막 말고 예 | `PGSSLMODE`는 `verify-full`이나 `disable`(로컬) |
+| `WORKER_DATABASE_PASSWORD_FILE` | 예 | DB 비밀번호 파일 |
+| `WORKER_METRICS_ADDRESS` | 아니요 | SDK 지표를 `/metrics`로 낼 주소. 비우면 내지 않음 |
+
+- 큐의 현재 버전을 `WORKER_BUILD_ID`로 정해야 작업이 온다
+- `GH_TOKEN`, `GITHUB_TOKEN`, `ANTHROPIC_API_KEY`, `WORKER_ANTHROPIC_KEY_FILE`, `PGPASSWORD`가 있으면 시작하지 않는다
+- 증거는 `out/<작업 해시>-<활동 해시>-<시도 번호>/`에 남는다. `task.json`에 원래 `task_id`가 있다. 앞부분이 같으면 같은 작업이다
+- 자리를 잃거나 상한을 넘거나 취소되면 `uiqa`가 띄운 프로세스를 모두 끝낸 뒤 활동을 끝낸다. `ps` 명령이 있어야 하고, 컨테이너에서는 PID 1이 끝난 자식을 거두는 init이어야 한다
+- 오류 문구와 워커 로그에는 화면 글을 넣지 않는다. `uiqa`와 Playwright의 출력은 `out/<실행 id>/_raw/command.log`에만 있다
+- 이 저장소에 든 테스트를 실행한다. PR 이벤트로 불려도 PR의 코드를 받아 실행하지 않는다
+
+확인
+
+```sh
+cd worker
+npx tsc --noEmit
+npm test
+npm run integration
+```
+
+- `npm test`는 `worker/contract/`의 골든 벡터를 모두 실행한다. 사본은 `worker/contract/SOURCE`에 적은 커밋의 파일이고 해시가 다르면 실패한다. 바꿀 때는 그 커밋의 `git ls-tree -r` 값으로 `SOURCE`도 고친다
+- `npm run integration`은 `temporal`, `initdb`, `postgres`, `go`, `git`이 PATH에 있어야 한다. 임시 폴더와 `127.0.0.1`의 빈 포트에 서버를 띄우고 끝나면 지운다. CI에서는 돌리지 않는다
 
 ## 실패 원인 분류
 
@@ -426,6 +469,7 @@ go run ./cmd/uiqa report-check --run <실행 id>   # skip, test.fail, 빈 실행
 | Playwright 테스트 실행 | 없음 | 없음 | 웹 페이지 |
 | Test Agents(planner, generator, healer) | 있음 | 모델 자격 증명만. GitHub 토큰 없음. bot-guard 샌드박스(쓰기는 `e2e/` 작업 사본, 네트워크는 데모 주소와 모델 API) | 웹 페이지 내용, 접근성 트리, 테스트 출력 |
 | `assertguard`, `judge`, `triage` | 없음(규칙 코드) | CI 기본 `contents: read` | git diff, 서버 로그 |
+| 전용 워커(`worker/`) | 없음 | GitHub 토큰과 모델 키 없음. Temporal 페이로드 코덱 키, Temporal 클라이언트 인증서, `slot_renew` 실행만 되는 DB 계정. `uiqa`와 브라우저에는 넘기지 않음 | 이벤트 본문, 웹 페이지 |
 | 가상 고객 실행기 | 있음(로컬 모델만) | 없음. 샌드박스 네트워크는 로컬 모델과 데모 주소만 | 웹 페이지 |
 
 - 에이전트의 변경은 작업 사본의 diff로만 나오고 PR은 사람이 올린다. 단언 변경은 `assertguard`와 사람 라벨을 거친다
@@ -446,7 +490,7 @@ golangci-lint run ./...
 go test -race ./...
 ```
 
-화면 테스트는 위 「화면 테스트」의 `npm ci --ignore-scripts`, `npx tsc --noEmit`, `uiqa tc lint`, `uiqa run`.
+화면 테스트는 위 「화면 테스트」의 `npm ci --ignore-scripts`, `npx tsc --noEmit`, `uiqa tc lint`, `uiqa run`. 전용 워커는 「전용 워커」의 확인 명령.
 
 ## 확인한 것과 못 한 것
 
@@ -491,3 +535,5 @@ go test -race ./...
 - 못 한 것(가상 고객): 실제 로컬 모델의 실행과 답의 품질, bot-guard 샌드박스 안 실행. 채택 기준(#15)이 없어 `vu run`은 결과를 내지 않음
 - 확인한 것(동시 실행 수 실험): 가짜 `kind`·`docker`와 흉내 낸 쿠버네티스 API로 조건 10개의 순서·동시 실행 수·이미지 조건, 멈춘 단계의 구분, 만든 것만 지우기(`go test -race ./...`, macOS arm64, #65)
 - 못 한 것(동시 실행 수 실험): 본 측정과 보고서. 이번에 옮긴 뒤로는 실제 kind에서 돌리지 않음
+- 확인한 것(전용 워커): 골든 벡터 전체와 단위 테스트(`npm test`, macOS arm64, Node 24.21.0). 실제 워커 프로세스를 Temporal 개발 서버 1.32.3, PostgreSQL 18, Chromium에 붙여 작업 하나, 60초보다 긴 실행, 자리를 잃은 뒤 다시 부르기, 취소, 시간 상한, 워커 재시작을 실행(`npm run integration`, 확인용 워크플로). `slot_renew`만 되는 DB 계정으로 접속. 돌려준 기록이 bot-record의 `Validate`를 통과
+- 못 한 것(전용 워커): bot-runtime의 Go 워크플로와 이은 실행과 대사, mTLS와 `verify-full` 접속, Linux 컨테이너에서 브라우저 끝내기, 승인된 TC의 실행(#14 뒤). `max_tokens`가 0보다 커도 모델을 부르지 않음
