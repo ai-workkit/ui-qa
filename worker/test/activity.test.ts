@@ -36,6 +36,8 @@ for (const [name, doc, message] of [
   ['task.v1 위반', task({ budget: { max_tokens: 0 } }), /task\.v1에 맞지 않음/],
   ['작업이 없음', undefined, /task\.v1에 맞지 않음/],
   ['body_ref', { ...external('pull-request.task.json'), input: { ...withoutBody, body_ref: { uri: 's3://bucket/key', sha256: 'a'.repeat(64), size: 200000 } } }, /body_ref/],
+  ['PR 이벤트', { ...external('pull-request.task.json'), deadline: task().deadline }, /GitHub 이벤트/],
+  ['PR의 댓글', { ...external('pull-request.task.json'), deadline: task().deadline, event_ref: { ...external('pull-request.task.json').event_ref, type: 'issue_comment.created' } }, /GitHub 이벤트/],
 ] as const) {
   test(`받지 않는 작업: ${name}`, async () => {
     const s = setup({ renew: () => assert.fail('자리를 갱신함') });

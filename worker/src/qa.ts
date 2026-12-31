@@ -49,7 +49,7 @@ export async function runQA(paths: Paths, attempt: Attempt, port: number, signal
     const env: NodeJS.ProcessEnv = { TMPDIR: tmp, UIQA_PORT: String(port), UIQA_DEMO_BIN: paths.demo };
     for (const name of passed) if (process.env[name] !== undefined) env[name] = process.env[name];
     const uiqa = async (name: string, args: string[], ok: number[]) => {
-      const code = await run({ file: paths.uiqa, args: [name, '--run', id, ...args], cwd: paths.root, env, output }, signal);
+      const code = await run({ file: paths.uiqa, args: [name, '--run', id, ...args], cwd: paths.root, env, mark: 'TMPDIR', output }, signal);
       if (code === null || !ok.includes(code)) throw failed(`uiqa ${name}의 종료 코드 ${code}. 출력은 out/${id}/_raw/command.log`);
       return code;
     };

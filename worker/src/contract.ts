@@ -9,6 +9,7 @@ export type Task = {
   task_id: string;
   bot_id: string;
   bot_version: string;
+  event_ref: { source: string };
   trigger: string;
   data_scope: string;
   deadline: string;

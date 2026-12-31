@@ -38,6 +38,8 @@ export function checkTask(doc: unknown): Task {
 
 export async function execute(deps: Deps, call: Call, holder: unknown, doc: unknown): Promise<Outcome> {
   const task = checkTask(doc);
+  // 워커에 든 코드만 실행한다. PR에서 온 작업에 답하면 그 PR의 코드를 검사한 것으로 읽힌다.
+  if (task.event_ref.source === 'github') throw badTask('GitHub 이벤트의 코드는 받아 실행할 수 없음');
   if (typeof holder !== 'string' || holder === '') throw badTask('holder가 비었음');
   const left = Date.parse(task.deadline) - Date.now();
   if (left <= 0) throw timedOut('작업의 deadline이 지남');
