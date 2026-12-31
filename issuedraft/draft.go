@@ -80,7 +80,7 @@ var (
 	ErrIncomplete = errors.New("사람이 채울 것이 남음")
 )
 
-// Publisher는 create_issue를 제안한다. 실제 구현은 bot-guard#7과 온톨로지 제안 API 뒤에 만든다.
+// Publisher는 create_issue를 제안한다. 온톨로지 제안 API로 내는 구현은 Proposer다.
 type Publisher interface {
 	Propose(ctx context.Context, d Draft) (proposalID string, err error)
 }
