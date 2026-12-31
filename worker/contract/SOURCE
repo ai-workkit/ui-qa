@@ -1,0 +1,14 @@
+# ai-workkit/bot-runtime 5aaf023ba0456bbaf444b8e4fb6ed043eb1c7449
+36f2dc1f0d08b4a05db8454f153256e849853ba3  migrations/0004_slots.sql
+e24dbc30dd41884616390ba5f26cea8298185706  migrations/0006_slot_renew.sql
+72cf5c6283274fccd66dc11951cc14d091f72eb7  schema/output.v1.json
+ef4068efed7a03e26c90f3272530049d06aa292f  schema/task.v1.json
+87c18a8b53d17d9dccb4c9f14c14b691218744af  testdata/codec/vectors.json
+4757e7c4b0f6fe28c012e26219e8067221438435  testdata/external/pull-request.output.json
+f7bf7a50835d33032bd51e2f8633902a910953ac  testdata/external/pull-request.run.json
+4659a33a935853b3eee499215944d161bdaff1b6  testdata/external/pull-request.task.json
+33913d66c653fed8e0eef85281313238059921c6  testdata/external/schedule.output.json
+d4b3984343657363cf7043df715ffe7f9447913c  testdata/external/schedule.run.json
+fe8510b731c8fcc6e4d86947fbf2a207031a151b  testdata/external/schedule.task.json
+800f4efcb349268017e4cbabd05c15e9db6359c5  testdata/external/ui-qa.bot.yaml
+434123ec9d54f0e6ab9e23b2477787a46df88da9  testdata/external/vectors.json
