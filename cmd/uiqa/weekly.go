@@ -52,7 +52,7 @@ func weeklyReport(args []string, stdout, stderr io.Writer, now time.Time) int {
 
 	runs, excluded, err := triage.LoadWeek(*runsDir, week)
 	if err == nil && len(runs) == 0 {
-		err = fmt.Errorf("%s의 실행이 0개", week)
+		err = fmt.Errorf("자료 없음: %s의 실행이 0개", week)
 	}
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "실행을 읽지 못함: %q\n", err.Error())
