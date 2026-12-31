@@ -59,6 +59,7 @@ type WeekRun struct {
 	Dir        string
 	Selection  runner.Selection
 	HasResults bool
+	HasTriage  bool
 	Results    []judge.Result
 	Failures   []Failure
 }
@@ -117,11 +118,10 @@ func (r *WeekRun) load() error {
 	r.Results = results.Results
 
 	var classified Classified
-	found, err := readJSON(filepath.Join(r.Dir, "triage.json"), &classified)
-	if err != nil {
+	if r.HasTriage, err = readJSON(filepath.Join(r.Dir, "triage.json"), &classified); err != nil {
 		return err
 	}
-	if found && (classified.Version != 1 || classified.RunID != r.Selection.RunID) {
+	if r.HasTriage && (classified.Version != 1 || classified.RunID != r.Selection.RunID) {
 		return errors.New("triage.json의 version이나 run_id가 다름")
 	}
 	candidates := map[string]Failure{}
