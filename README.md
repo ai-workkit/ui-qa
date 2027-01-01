@@ -8,6 +8,60 @@
 
 `bot-record` 3단계(화면 QA)와 9단계(가상 고객 실험)를 구현한다. 설계 원본은 `ai-workkit/bot-record`의 `areas/03-ui-qa/README.md`, `areas/09-virtual-users/README.md`.
 
+## 구조와 기술
+
+<!-- archdeck:figure -->
+<a href="README-diagrams/ui-qa-tech.svg#gh-light-mode-only"><img alt="ui-qa의 구조와 기술" src="README-diagrams/ui-qa-tech.svg"></a><a href="README-diagrams/ui-qa-tech.dark.svg#gh-dark-mode-only" style="display:none"><img alt="ui-qa의 구조와 기술" src="README-diagrams/ui-qa-tech.dark.svg"></a>
+
+<details><summary>dg</summary>
+
+```dg
+fig ui-qa-tech "ui-qa의 구조와 기술" box=row
+cols a b c d
+rows r1 r2 r3 r4
+node ci "CI" "GitHub Actions" icon=pipeline col=a row=r1
+node guard "단언 보호" "Go, JS 토큰 분석" icon=approve col=b row=r1
+node tc "TC" "YAML" icon=contract col=a row=r2
+node run "TC 선택과 실행" "Go" icon=server col=b row=r2
+node e2e "화면 테스트" "Playwright, Chromium" icon=screen col=c row=r2
+node demo "데모 상점" "Go net/http, HTML" icon=server col=d row=r2
+node judge "판정과 원인 분류" "Go 규칙 코드" icon=quality col=d row=r3
+node out "증거와 실행 기록" "trace, 영상, JSON Lines" icon=file col=c row=r3
+node temporal "작업 큐" "Temporal" icon=topic col=a row=r3
+node worker "전용 워커" "TypeScript, Temporal SDK" icon=server col=b row=r3
+node pg "실행 자리" "Postgres" icon=storage col=b row=r4
+ci -> guard "git diff" k=sync
+ci -> run "명령" k=sync
+tc -> run k=rule
+run -> e2e "프로세스" k=sync
+e2e -> demo "HTTP" k=sync
+e2e -> judge "JSON 보고서"
+demo -> judge "로그 JSONL"
+judge -> out "파일"
+temporal -> worker "gRPC" k=ctrl
+worker -> run "프로세스" k=ctrl
+worker -> pg "SQL" k=ctrl
+legend line sync "호출"
+legend line rule "읽기"
+legend line data "자료"
+legend line ctrl "운영 전"
+```
+
+</details>
+<!-- /archdeck:figure -->
+
+| 무엇 | 기술 | 쓰는 곳 |
+|---|---|---|
+| 명령과 규칙 코드 | Go | `cmd/uiqa/`, `judge/`, `triage/`, `weekly/` |
+| 화면 테스트 | TypeScript, Playwright Test, Chromium | `e2e/` |
+| 단언 보호 | Go, git, JavaScript 토큰 분석기(tdewolff/parse) | `guard/`, `cmd/assertguard/` |
+| TC와 규칙 파일 | YAML | `tc/`, `testcase/`, `triage/` |
+| 데모 상점 | Go `net/http`, HTML, 서버 로그 JSON Lines | `demo/`, `serverlog/` |
+| 실행 기록 | bot-record의 `record.Span`, JSON Lines | `runrecord/` |
+| 전용 워커(배포 전) | TypeScript, Node.js, Temporal SDK, Ajv(JSON Schema), node-postgres | `worker/` |
+| 가상 고객 실험(본 실험 전) | 로컬 모델의 OpenAI 호환 HTTP API, Playwright | `experiments/virtual-users/` |
+| CI | GitHub Actions, golangci-lint | `.github/workflows/` |
+
 ## 언어
 
 - 규칙 코드(단언 보호 검사기, 서버 로그 판정, 실패 원인 집계, 기록)는 Go. 다른 ai-workkit 저장소와 `record` 패키지를 공유하기 위함
