@@ -590,7 +590,7 @@ go test -race ./...
 - 확인한 것(서버 로그 판정): 로그·기대값·화면 fixture와 데모 처리기가 쓴 로그의 판정(`go test -race ./...`, macOS arm64), seed 실행의 `demo-open`이 `needs_check`(`no_expectation`). 저장소 밖 사본에서 실제 Playwright 화면 첨부가 `no_baseline`, 같은 실행 방식의 두 번째 화면이 `pass`
 - 못 한 것(서버 로그 판정): 실제 서비스에서 로그가 늦게 도착하는 경우, ubuntu 러너에서 같은 화면을 두 번 찍을 때의 픽셀 차이, 사람이 정한 기대값과 기준 화면(#14), 실제 승인 TC의 기대값으로 내는 `not_in_report`
 - 확인한 것(실행 기록): span의 `Validate` 통과와 명령의 종료 코드(`go test -race ./...`, macOS arm64), seed 실행의 `record`가 `needs_check` span 한 줄을 남김
-- 못 한 것(실행 기록): 대사 불일치 0건. 기대 목록(bot-runtime#30)과 span을 모으는 곳이 아직 없음
+- 못 한 것(실행 기록): 대사 불일치 0건. CI가 남긴 span을 모으는 곳이 아직 없음
 - 확인한 것(증거 보관): fixture 테스트(`go test -race ./...`, macOS arm64), seed 실행의 `demo-open/` 폴더 생성
 - 못 한 것(증거 보관): 14일 뒤 artifact의 실제 삭제(설정값만 확인)
 - 못 한 것: seed와 `demo-shop.spec.ts` 단언의 사람 확인(#14), 실제 서비스의 로그 형식. 폴더 표의 `계획` 항목은 코드가 없어 검증을 돌리지 못함
