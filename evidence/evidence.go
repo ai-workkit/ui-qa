@@ -73,12 +73,11 @@ func collect(runDir string, r report.Report, run judge.Run, limit limits) ([]Man
 	if err != nil {
 		return nil, err
 	}
-	// 링크를 푼 실행 폴더에 _raw/artifacts를 붙인다. artifacts 자체가 밖을 가리키는 링크면 모든 첨부가 거부된다.
-	root, err := resolve(runDir)
+	artifacts, err := artifactsDir(runDir)
 	if err != nil {
 		return nil, err
 	}
-	c := collector{artifacts: filepath.Join(root, "_raw", "artifacts"), limit: limit}
+	c := collector{artifacts: artifacts, limit: limit}
 
 	manifests := []Manifest{}
 	var incomplete []string
@@ -213,20 +212,9 @@ func (c *collector) attachment(dir, name string, m *Manifest, a report.Attachmen
 		}
 		return c.write(dir, name, m, bytes.NewReader(a.Body))
 	}
-	path, err := resolve(a.Path)
+	path, info, err := artifact(c.artifacts, a.Path)
 	if err != nil {
 		return err
-	}
-	rel, err := filepath.Rel(c.artifacts, path)
-	if err != nil || !filepath.IsLocal(rel) {
-		return fmt.Errorf("첨부 경로 %q가 %q 밖을 가리킴", a.Path, c.artifacts)
-	}
-	info, err := os.Lstat(path)
-	if err != nil {
-		return err
-	}
-	if !info.Mode().IsRegular() {
-		return fmt.Errorf("첨부 경로 %q가 일반 파일이 아님", a.Path)
 	}
 	if info.Size() == 0 {
 		m.empty(name, a)
@@ -260,6 +248,41 @@ func (c *collector) write(dir, name string, m *Manifest, src io.Reader) (err err
 	c.total += size
 	m.Files = append(m.Files, File{Name: name, Size: size, SHA256: hex.EncodeToString(hash.Sum(nil))})
 	return nil
+}
+
+// ArtifactPath는 첨부 파일의 링크를 푼 경로다. runDir의 artifacts 밖이거나 일반 파일이 아니면 오류다.
+func ArtifactPath(runDir string, a report.Attachment) (string, error) {
+	artifacts, err := artifactsDir(runDir)
+	if err != nil {
+		return "", err
+	}
+	path, _, err := artifact(artifacts, a.Path)
+	return path, err
+}
+
+// artifactsDir은 링크를 푼 실행 폴더에 _raw/artifacts를 붙인다. artifacts 자체가 밖을 가리키는 링크면 모든 첨부가 거부된다.
+func artifactsDir(runDir string) (string, error) {
+	root, err := resolve(runDir)
+	return filepath.Join(root, "_raw", "artifacts"), err
+}
+
+func artifact(artifacts, attached string) (string, os.FileInfo, error) {
+	path, err := resolve(attached)
+	if err != nil {
+		return "", nil, err
+	}
+	rel, err := filepath.Rel(artifacts, path)
+	if err != nil || !filepath.IsLocal(rel) {
+		return "", nil, fmt.Errorf("첨부 경로 %q가 %q 밖을 가리킴", attached, artifacts)
+	}
+	info, err := os.Lstat(path)
+	if err != nil {
+		return "", nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return "", nil, fmt.Errorf("첨부 경로 %q가 일반 파일이 아님", attached)
+	}
+	return path, info, nil
 }
 
 func resolve(path string) (string, error) {

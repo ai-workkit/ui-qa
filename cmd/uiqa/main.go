@@ -21,7 +21,7 @@ const (
 )
 
 const usage = `사용법: uiqa report-check --run <실행 id>
-       uiqa judge --run <실행 id> [--expect <폴더>] [--summary <파일>]
+       uiqa judge --run <실행 id> [--expect <폴더>] [--summary <파일>] [--page-errors]
        uiqa evidence --run <실행 id>
        uiqa record --run <실행 id> --trigger <human|schedule|interject|bot> --bot-version <커밋> --repository <소유자/저장소>
                    [--pr <번호>] [--base <커밋> --head <커밋>] [--output-base <URL>] [--out <파일>]

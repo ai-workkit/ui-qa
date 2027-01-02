@@ -52,6 +52,8 @@ func TestClassify(t *testing.T) {
 			Automation, []string{"action_timeout"}},
 		"locator_action_timeout": {in{errors: []string{"TimeoutError: locator.click: Timeout 500ms exceeded."},
 			codes: []string{"missing", "missing"}}, Automation, []string{"action_timeout", "server_log"}},
+		"locator_timeout_with_page_error": {in{errors: []string{click}, codes: []string{"screen_failed", "page_error"}},
+			Unclassified, []string{}},
 		"locator_timeout_with_mismatch": {in{errors: []string{click}, codes: []string{"missing", "mismatch"}},
 			Product, []string{"server_log"}},
 		"log_unreadable":   {in{codes: []string{"log_unreadable"}}, Environment, []string{"log_unreadable"}},

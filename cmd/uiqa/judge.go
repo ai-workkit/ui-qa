@@ -12,7 +12,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/ai-workkit/ui-qa/evidence"
 	"github.com/ai-workkit/ui-qa/judge"
+	"github.com/ai-workkit/ui-qa/pageerror"
 	"github.com/ai-workkit/ui-qa/report"
 	"github.com/ai-workkit/ui-qa/runner"
 	"github.com/ai-workkit/ui-qa/serverlog"
@@ -25,11 +27,13 @@ func judgeCommand(_ context.Context, args []string, stdout, stderr io.Writer) in
 	runID := flags.String("run", "", "실행 id")
 	expectDir := flags.String("expect", filepath.Join("e2e", "expect"), "기대값 폴더")
 	summaryPath := flags.String("summary", "", "Markdown 요약 파일")
+	pageErrors := flags.Bool("page-errors", false, "화면이 처리하지 못한 JavaScript 오류를 trace에서 찾아 확인 필요로 표시")
 	if err := flags.Parse(args); err != nil || flags.NArg() > 0 || !runIDPattern.MatchString(*runID) || *expectDir == "" {
 		return usageError(stderr)
 	}
 	return judgeReport(judgeInput{
 		runID: *runID, expectDir: *expectDir, expectRequired: isSet(flags, "expect"), summaryPath: *summaryPath,
+		pageErrors: *pageErrors,
 	}, stdout, stderr)
 }
 
@@ -50,6 +54,7 @@ type judgeInput struct {
 	runID, expectDir, summaryPath string
 	expectRequired                bool // --expect를 적었으면 폴더가 있어야 한다
 	partial                       bool // 일부 TC만 실행해 보고서에 없는 TC를 표시하지 않는다
+	pageErrors                    bool // trace에서 화면의 오류를 찾는다
 }
 
 func judgeReport(in judgeInput, stdout, stderr io.Writer) int {
@@ -81,6 +86,9 @@ func judgeReport(in judgeInput, stdout, stderr io.Writer) int {
 
 	log, logErr := serverlog.Read(filepath.Join("out", in.runID, "_raw", "server.jsonl"))
 	result := judge.Judge(in.runID, r, log, logErr, expectations, baselines)
+	if in.pageErrors {
+		result.AddPageErrors(readPageErrors(filepath.Join("out", in.runID), r))
+	}
 	if !in.partial {
 		result.NotInReport = slices.DeleteFunc(withExpect, func(tc string) bool {
 			return slices.ContainsFunc(r.Tests, func(t report.Test) bool { return t.TC == tc })
@@ -108,6 +116,23 @@ func judgeReport(in judgeInput, stdout, stderr io.Writer) int {
 	default:
 		return exitOK
 	}
+}
+
+// readPageErrors는 보고서의 TC마다 trace 첨부에서 화면의 오류를 읽는다.
+func readPageErrors(runDir string, r report.Report) map[string]judge.PageErrors {
+	found := map[string]judge.PageErrors{}
+	for _, t := range r.Tests {
+		p := judge.PageErrors{Err: errors.New("trace 첨부가 없음")}
+		if i := slices.IndexFunc(t.Attachments, func(a report.Attachment) bool { return a.Name == "trace" }); i >= 0 {
+			path, err := evidence.ArtifactPath(runDir, t.Attachments[i])
+			if err == nil {
+				p.Errors, err = pageerror.Read(path)
+			}
+			p.Err = err
+		}
+		found[t.TC] = p
+	}
+	return found
 }
 
 var errTCID = errors.New("TC id 형식 오류")

@@ -16,6 +16,7 @@
 ## Playwright 버전 갱신
 
 1. `e2e/package.json`의 `@playwright/test` 버전을 바꿈(범위 기호 없이)
+   - `pageerror`의 `TestPlaywrightVersion`이 실패함. 새 판의 trace에서 `pageError` 줄의 모양을 확인하고 `PlaywrightVersion`을 함께 고침
 2. `(cd e2e && npm install --ignore-scripts)`. 잠금 파일과 `node_modules/`를 바꾸고 설치 스크립트는 실행하지 않음. 옵션은 명령 바로 뒤에 둠(`npm_ci_test.go`)
 3. `(cd e2e && npx playwright init-agents --loop=claude)`
 4. `go run ./cmd/uiqa agentdefs --dir e2e`
