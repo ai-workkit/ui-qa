@@ -101,6 +101,7 @@ legend line ctrl "운영 전"
 | `heal/` | 작업 사본에서 healer 실행, 수리 검사, 제안 저장 | 있음 |
 | `e2e/.claude/agents/`, `e2e/.mcp.json`, `e2e/specs/` | Playwright Test Agents 정의 | 있음 |
 | `judge/` | 서버 로그 대조와 화면 비교 판정. 예시 기대값은 `judge/testdata/` | 있음 |
+| `pageerror/` | Playwright trace에서 화면이 처리하지 못한 오류 읽기 | 있음 |
 | `evidence/` | TC별 trace, 영상, 서버 로그, 판정 보관 | 있음 |
 | `runrecord/` | TC 실행을 `record.Span`으로 만들어 JSON Lines에 남김 | 있음 |
 | `triage/` | 실패 원인 후보, 확정 파일 `triage/<주>.yaml`, 환경 버그 등록 파일 `triage/bugs/environment.yaml`, 주간 분포 | 있음 |
@@ -191,7 +192,7 @@ go run ./cmd/uiqa draft --spec specs/<name>.md --response <파일> --bot-version
 ## 서버 로그 판정
 
 ```sh
-go run ./cmd/uiqa judge --run <실행 id> [--expect e2e/expect] [--summary <파일>]
+go run ./cmd/uiqa judge --run <실행 id> [--expect e2e/expect] [--summary <파일>] [--page-errors]
 ```
 
 - 입력은 `out/<실행 id>/_raw/`의 `report.json`, `server.jsonl`과 기대값 폴더. 결과는 `out/<실행 id>/results.json`(이미 있으면 덮지 않고 4)
@@ -224,6 +225,23 @@ screens:
 - 화면은 `testInfo.attach('screen:<name>', ...)`의 PNG와 `<기대값 폴더>/screens/<TC id>/<name>.png`를 비교. 색 허용값 없음
 - `pass`, `fail`, `undecidable`(로그나 첨부로 정할 수 없음), `needs_check`(기대값이나 기준 화면이 없음, 허용 비율 안의 차이). `needs_check`는 `::warning::`을 내고 통과 수에 넣지 않음
 - 종료 코드: 0 통과(`needs_check` 포함), 1 실패, 2 인자나 기대값·기준 화면 오류, 3 판정 불가(TC 0개, 판정할 수 없는 보고서 포함), 4 저장 실패
+
+### 화면의 JavaScript 오류
+
+`--page-errors`를 주면 TC마다 `trace.zip`에서 화면이 처리하지 못한 오류(잡지 않은 예외와 Promise 거절)를 찾음. 주지 않으면 전과 같음. CI에서는 켜지 않음
+
+| 경우 | 판정 | 이유 코드 |
+|---|---|---|
+| 통과한 TC의 화면에서 오류가 남 | `needs_check` | `page_error` |
+| trace가 없거나 읽지 못함. 확인하지 않은 Playwright 판 | `undecidable`. 이미 `fail`이나 `undecidable`이면 그대로 | `trace_unreadable` |
+| 이미 `fail`이나 `undecidable`인 TC의 화면에서 오류가 남 | 그대로. 이유만 덧붙임 | `page_error` |
+
+- 사람이 정한 기대값이 아니므로 실패로 만들지 않음. 알면서 두는 오류를 빼는 목록은 없음
+- 새 창과 테스트가 따로 연 context의 오류도 나옴. `console.error`와 실패한 요청은 세지 않음
+- 이유에는 오류 이름, 글, 스크립트 경로와 줄 번호를 200자까지, TC마다 5가지까지 실음. 주소의 호스트와 쿼리는 빼지만 오류 글은 가리지 않음. 글은 화면에서 온 문구라 이슈 초안에는 넣지 않음
+- trace는 Playwright의 내부 형식이라 1.66.1에서만 읽음. Playwright를 올리면 `pageerror`의 테스트가 실패하니 형식을 확인하고 `PlaywrightVersion`을 함께 고침
+- `triage classify`의 `action_timeout`(자동화 버그)은 로그 누락과 화면 실패만 있을 때의 규칙이라, 오류가 함께 난 TC에는 맞지 않음
+- `rerun`은 오류를 찾지 않음
 
 ## TC별 증거
 
@@ -576,6 +594,8 @@ go test -race ./...
 
 - 확인한 것(버전 갱신 절차): 저장소 사본에서 `@playwright/test`를 1.66.1에서 1.66.0으로 바꾸고 `npm install --ignore-scripts`를 돌리면 `package-lock.json`이 갱신되고 `init-agents`, `agentdefs`가 통과(macOS arm64, Node 22.17.0, npm 11.5.2, #90)
 - 못 한 것(설치 명령 검사): 문서는 npm의 설치 명령만 검사함. `yarn`, `pnpm`, `bun`의 문서 속 명령과 npm의 축약 입력(`npm upd` 등)은 찾지 않음
+- 확인한 것(화면의 오류): 데모 첫 화면에 오류를 넣은 실행 파일과 원래 실행 파일을 Playwright 1.66.1과 Chromium으로 돌림. seed는 둘 다 통과하고 `--page-errors`는 앞의 것에만 `page_error`를 붙임(macOS arm64). 고정 자료는 실제 trace의 줄에서 로컬 경로를 뺀 것
+- 못 한 것(화면의 오류): 테스트가 끝나는 순간에 난 오류가 trace에 빠짐없이 남는지
 - 확인한 것(healer 제한): Playwright 1.66.1 보고서의 skip·`test.fail`·`forbidOnly`·재시도 검사, 가짜 Agent·Tester를 쓴 `heal.Propose`의 `proposed`·`rejected` 경로(`go test -race ./...`, macOS arm64)
 - 확인한 것(heal 재실행 대상): 선택자만 바꾸는 가짜 런처와 실제 Playwright 1.66.1로 `uiqa heal` 실행. 제목의 대소문자나 태그만 다른 테스트가 있으면 아무 테스트도 실행하지 않고 3, 없으면 `proposed`(macOS arm64, 저장소 밖 임시 스크립트)
 - 못 한 것(healer): 실제 모델의 healer 실행, bot-guard 샌드박스 안 실행(bot-guard#15), `uiqa heal`을 실제 런처와 이어 끝까지 돌리기

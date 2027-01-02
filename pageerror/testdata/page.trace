@@ -1,0 +1,4 @@
+{"version":10,"type":"context-options","origin":"library","browserName":"chromium","playwrightVersion":"1.66.1"}
+{"type":"console","messageType":"error","text":"console.error는 화면의 오류로 세지 않는다","time":10.1,"pageId":"page@1"}
+{"type":"event","time":12.3,"class":"BrowserContext","method":"pageError","params":{"error":{"error":{"message":"합계 계산 실패","stack":"TypeError: 합계 계산 실패\n    at http://127.0.0.1:20930/cart.js:12:24","name":"TypeError"}},"location":{"url":"http://127.0.0.1:20930/cart.js?token=abc","line":11,"column":23}},"pageId":"page@1"}
+{"type":"event","time":12.4,"class":"BrowserContext","method":"pageError","params":{"error":{"error":{"message":"Object","stack":"","name":""}},"location":{"url":"","line":0,"column":81}},"pageId":"page@1"}
